@@ -13,5 +13,6 @@ module.exports = [
   "leather-laptop-backpack-pakistan",
   "leather-duffel-bag-pakistan",
   "suede-jacket-pakistan-care-fit-guide",
-  "burgundy-leather-jacket-karachi-style-guide"
+  "burgundy-leather-jacket-karachi-style-guide",
+  "leather-jacket-workshop-pakistan"
 ];
