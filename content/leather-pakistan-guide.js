@@ -55,6 +55,7 @@ module.exports = {
 <ol>
 <li><a href="#meaning">What leather means in a buying decision</a></li>
 <li><a href="#route">Find the right LeatherCulture guide</a></li>
+<li><a href="#local-route">Pakistan city and climate notes</a></li>
 <li><a href="#checklist">Six checks before you pay</a></li>
 <li><a href="#jacket">Choosing a leather jacket in Pakistan</a></li>
 <li><a href="#care">Care for Pakistan's climate</a></li>
@@ -94,6 +95,25 @@ module.exports = {
 
 <p>This connected approach matters because it gives each page a clear purpose. A person comparing hide types needs a different answer from someone trying to size a jacket or carry a laptop safely. Start with the page that matches your decision instead of trying to make one short product description answer every leather question.</p>
 
+<h2 id="local-route">Pakistan city and climate notes</h2>
+
+<p>Your city changes the questions you should ask, but it does not turn a city name into proof of quality. Use location to plan the item, its care and the delivery conversation; use the product description and construction details to judge the item itself.</p>
+
+<div class="table-scroll">
+<table>
+<caption>Practical leather-buying notes for Pakistan</caption>
+<thead><tr><th>Situation</th><th>What to prioritise</th><th>Useful next guide</th></tr></thead>
+<tbody>
+<tr><td>Karachi or another humid coastal setting</td><td>Ask about breathable storage and follow product-specific care guidance. Do not leave leather sealed in plastic or in prolonged damp.</td><td><a href="/blog/leather-jacket-care-pakistan">Leather-jacket care in Pakistan</a></td></tr>
+<tr><td>Lahore, Islamabad, Rawalpindi or colder winter travel</td><td>Check the jacket fit with the light layer you normally wear. A better fit is more useful than buying an oversized jacket for one heavy jumper.</td><td><a href="/blog/leather-jacket-size-guide">Leather-jacket size guide</a></td></tr>
+<tr><td>Sialkot, Lahore or Karachi sourcing questions</td><td>A city can help you find options, but it does not verify a material claim. Ask for the exact description, clear photographs and order terms.</td><td><a href="/blog/where-to-buy-original-leather-pakistan">Where to buy original leather in Pakistan</a></td></tr>
+<tr><td>Ordering from anywhere in Pakistan</td><td>Confirm measurements, material wording, delivery and exchange details in writing before placing a cash-on-delivery order.</td><td><a href="/blog/original-leather-online-pakistan-checklist">Original leather online checklist</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Pakistani shoppers also use Roman Urdu searches such as <em>asli leather ki pehchan</em>. The useful answer is the same in any language: compare the stated material, construction, measurements and seller terms instead of relying on one quick test.</p>
+
 <h2 id="checklist">Six checks before you pay for a leather item</h2>
 
 <ol>
@@ -129,7 +149,7 @@ module.exports = {
 <h3>Which leather is best in Pakistan?</h3>
 <p>There is no one best leather for every purpose. A good choice depends on whether you need a soft jacket, a structured bag, a flexible shoe or a durable belt, plus the exact material description and construction of that item.</p>
 
-<h3>How do I know if leather is original?</h3>
+<h3>Asli leather ki pehchan kaise karein? How do I know if leather is original?</h3>
 <p>Do not rely on a single at-home test or a photograph. Ask for a clear material description, close-up product images, relevant measurements and the exchange policy. The <a href="/blog/original-leather-online-pakistan-checklist">online original-leather checklist</a> gives a step-by-step version.</p>
 
 <h3>Is pure leather type a quality grade?</h3>
