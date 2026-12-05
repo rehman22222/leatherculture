@@ -50,6 +50,9 @@ for (const pathname of ["/admin/", "/api/", "/account/", "/cart/", "/checkout/",
 for (const url of urls) {
   const html = fs.readFileSync(path.join(output, url.pathname, "index.html"), "utf8");
   const $ = cheerio.load(html);
+  const aiReferenceLinks = $("link[data-lc-ai-reference]").map((_, element) => $(element).attr("href")).get();
+  assert(aiReferenceLinks.includes("/llms.txt"), `${url.pathname}: missing llms.txt discovery link`);
+  assert(aiReferenceLinks.includes("/llms-full.txt"), `${url.pathname}: missing llms-full.txt discovery link`);
   const schemas = $("script[type='application/ld+json']").map((_, element) => JSON.parse($(element).text())).get().flatMap(data => data["@graph"] || [data]);
   const settings = $("#lc-build-settings").length ? JSON.parse($("#lc-build-settings").text()) : null;
   if (settings) {

@@ -888,6 +888,11 @@ async function buildStorefront(settings, posts, site) {
         const pagePathname = relativeDirectory ? `/${relativeDirectory}` : "/";
         page(".lc-site-footer,#lc-business-contact").remove();
         page("head").append(footer.head);
+        // llms.txt is deliberately central rather than duplicated per URL. These discovery links
+        // make the concise and complete AI-readable references visible from every public page.
+        if (!privatePage(pagePathname) && !page("link[data-lc-ai-reference]").length) {
+          page("head").append('<link rel="alternate" type="text/markdown" href="/llms.txt" title="LeatherCulture AI reference" data-lc-ai-reference><link rel="alternate" type="text/markdown" href="/llms-full.txt" title="LeatherCulture complete AI reference" data-lc-ai-reference>');
+        }
         page("body").append(footer.body + widget);
         injectDiscoveryGuideLinks(page, settings, pagePathname);
         await fs.writeFile(file, page.html());
