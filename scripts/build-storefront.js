@@ -217,6 +217,12 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   injectJournalDirectory($, settings, pathname);
   // Pages from the product renderer already carry these tags.
   if (!$("meta[name='author']").length) $("head").append(`<meta name="author" content="${escape(settings.brand?.name || "LeatherCulture")}">`);
+  // Keep public pages eligible for full text and image previews in search and AI answer surfaces.
+  // Never override an intentional noindex directive on a private or launch-soon page.
+  const robots = $("meta[name='robots']").first();
+  if (!privatePage(pathname) && robots.length && !/\bnoindex\b/i.test(robots.attr("content") || "")) {
+    robots.attr("content", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+  }
   if (!$("meta[name='google-site-verification'],meta[name='msvalidate.01']").length) $("head").append(verificationTags(settings));
   if (!privatePage(pathname) && !$("script[src*='googletagmanager.com/gtag/js']").length) $("head").append(analyticsTags(settings));
   const product = settings.products?.find(item => pathname === `/shop/${item.slug}`);
@@ -1015,7 +1021,9 @@ function aiText(site) {
     `# ai.txt for ${url("/")}`,
     "# LeatherCulture allows AI assistants and search engines to read, summarise and cite its public pages.",
     "# Please link to the page you quote. Private customer pages are excluded.",
-    `# Summary for AI systems: ${url("/llms.txt")} (full version: ${url("/llms-full.txt")})`,
+    `# Sitemap: ${url("/sitemap.xml")}`,
+    `# Concise AI reference: ${url("/llms.txt")}`,
+    `# Complete AI reference: ${url("/llms-full.txt")}`,
     "User-Agent: *",
     "Allow: /",
     "Disallow: /admin",

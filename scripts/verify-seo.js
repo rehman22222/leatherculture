@@ -53,6 +53,12 @@ for (const url of urls) {
   const aiReferenceLinks = $("link[data-lc-ai-reference]").map((_, element) => $(element).attr("href")).get();
   assert(aiReferenceLinks.includes("/llms.txt"), `${url.pathname}: missing llms.txt discovery link`);
   assert(aiReferenceLinks.includes("/llms-full.txt"), `${url.pathname}: missing llms-full.txt discovery link`);
+  if (!/\bnoindex\b/i.test($("meta[name='robots']").attr("content") || "")) {
+    const robotsValue = $("meta[name='robots']").attr("content") || "";
+    for (const directive of ["max-image-preview:large", "max-snippet:-1", "max-video-preview:-1"]) {
+      assert(robotsValue.includes(directive), `${url.pathname}: missing ${directive}`);
+    }
+  }
   const schemas = $("script[type='application/ld+json']").map((_, element) => JSON.parse($(element).text())).get().flatMap(data => data["@graph"] || [data]);
   const settings = $("#lc-build-settings").length ? JSON.parse($("#lc-build-settings").text()) : null;
   if (settings) {
@@ -173,7 +179,9 @@ for (const url of urls.filter(url => url.pathname.startsWith("/shop/"))) assert(
 const llmsFull = fs.readFileSync(path.join(output, "llms-full.txt"), "utf8");
 for (const url of urls.filter(url => /^\/(shop|blog|collections)\//.test(url.pathname))) assert(llmsFull.includes(url.href), `llms-full.txt: ${url.pathname} missing`);
 assert(fs.readFileSync(path.join(output, "llms-small.txt"), "utf8").includes("llms-full.txt"), "llms-small.txt: no link to the full reference");
-assert(/^User-Agent: \*$/m.test(fs.readFileSync(path.join(output, ".well-known", "ai.txt"), "utf8")), ".well-known/ai.txt missing");
+const aiManifest = fs.readFileSync(path.join(output, ".well-known", "ai.txt"), "utf8");
+assert(/^User-Agent: \*$/m.test(aiManifest), ".well-known/ai.txt missing");
+for (const pathname of ["/sitemap.xml", "/llms.txt", "/llms-full.txt"]) assert(aiManifest.includes(`${siteOrigin}${pathname}`), `.well-known/ai.txt: ${pathname} missing`);
 for (const name of [".env", "server.js", "package.json", ".git", ".kilo"]) assert(!fs.existsSync(path.join(output, name)));
 assert(fs.existsSync(path.join(output, "favicon.ico")), "favicon.ico missing: the homepage links to it and Google shows it in results");
 // Google Analytics posts to these bare hosts, which a *.analytics.google.com wildcard does not cover.

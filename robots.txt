@@ -10,3 +10,5 @@ Disallow: /order/
 Disallow: /review/
 
 Sitemap: https://www.leatherculture.shop/sitemap.xml
+# AI-readable reference: https://www.leatherculture.shop/llms.txt
+# Complete AI-readable reference: https://www.leatherculture.shop/llms-full.txt
