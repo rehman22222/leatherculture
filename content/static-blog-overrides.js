@@ -17,5 +17,9 @@ module.exports = [
   "leather-jacket-workshop-pakistan",
   "leather-jacket-manufacturing-pakistan",
   "leather-jacket-repair-pakistan",
-  "leather-jacket-shalwar-kameez-pakistan"
+  "leather-jacket-shalwar-kameez-pakistan",
+  "leather-pakistan-guide",
+  "pure-leather-types-pakistan",
+  "original-leather-vs-faux-leather-pakistan",
+  "original-leather-online-pakistan-checklist"
 ];

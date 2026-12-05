@@ -92,6 +92,8 @@ module.exports = {
 
 <p>This guide is organised around what shoppers here actually type. We pulled the questions below from Google's search suggestions for Pakistan on 1 November 2026, including Roman Urdu ones such as "asli leather ki pehchan", then answered them with trade definitions instead of shop talk.</p>
 
+<p>Starting with a broader question about leather? Our <a href="/blog/leather-pakistan-guide">Leather in Pakistan guide</a> maps the material, buying, jacket-fit and care decisions to the detailed guides that answer each one.</p>
+
 <div class="article-toc">
 <strong>Quick answer</strong>
 <p>"Pure leather" is a shop phrase, not a grade. The real <strong>pure leather types</strong> come from three separate choices: the animal (cow, buffalo, goat or sheep), the layer (full grain, corrected grain or split) and the finish (aniline, semi-aniline or pigmented). A seller who knows the product can name all three. As a starting point, cow and buffalo suit hard use, goat suits light everyday pieces, and sheep suits soft jackets worn with some care.</p>

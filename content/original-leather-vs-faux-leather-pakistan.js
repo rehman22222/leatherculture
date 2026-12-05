@@ -48,6 +48,8 @@ module.exports = {
 
 <p>Original leather can develop a softer hand and a visible patina with use. Faux leather can offer a uniform appearance, a lower entry price and a specific fashion look. Neither label tells the whole story. Material clarity, construction, fit, repairability and how often you will actually use the item matter just as much.</p>
 
+<p>For the wider route from material questions to jacket fit, online buying and care, start with our <a href="/blog/leather-pakistan-guide">Leather in Pakistan guide</a>.</p>
+
 <div class="article-toc">
 <strong>Quick answer</strong>
 <p>Choose original leather when the seller clearly explains the material, the construction suits your use and you are comfortable with simple care over time. Consider faux leather when its specific price, look and expected lifespan fit a short-term or occasional need. Do not rely on a photo, smell test or one marketing phrase to decide.</p>

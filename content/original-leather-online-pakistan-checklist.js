@@ -38,6 +38,8 @@ module.exports = {
     }
   ],
   body: `
+<p>For the broader route from leather material questions to fit, online buying and care, start with our <a href="/blog/leather-pakistan-guide">Leather in Pakistan guide</a>.</p>
+
 <p>Searching for <strong>original leather in Pakistan</strong> usually starts with a photo: a handsome jacket, a structured bag or a belt that appears convincing on screen. The hard part is that a photo is only a starting point. It can show colour, shape and some finishing details, but it cannot independently prove the material, the grade of leather or how the item will feel after months of use.</p>
 
 <p>The reliable way to buy online is to build your decision from several pieces of evidence. Read the material wording, inspect the images, compare the construction, ask a focused question and understand the seller's delivery and returns process. This guide gives you a practical method for doing that before you pay—whether you are comparing a leather jacket, a bag, shoes or small accessories.</p>
