@@ -16,5 +16,6 @@ module.exports = [
   "burgundy-leather-jacket-karachi-style-guide",
   "leather-jacket-workshop-pakistan",
   "leather-jacket-manufacturing-pakistan",
-  "leather-jacket-repair-pakistan"
+  "leather-jacket-repair-pakistan",
+  "leather-jacket-shalwar-kameez-pakistan"
 ];
