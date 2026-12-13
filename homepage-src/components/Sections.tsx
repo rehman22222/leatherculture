@@ -8,7 +8,7 @@ export const Band = forwardRef<HTMLElement, { playing: boolean; onToggle: () => 
     <section ref={ref} className="band" data-screen-label="03 Brand story">
       <div className="band-sticky">
         <div data-m="bandFrame" className="band-frame">
-          <video data-m="bandVid" className="band-vid" src={REEL.src} poster={REEL.poster} muted loop playsInline preload="metadata" aria-hidden="true" />
+          <video data-m="bandVid" className="band-vid" src={REEL.src} poster={REEL.poster} muted loop playsInline preload="none" aria-hidden="true" />
           <div data-m="bandShade" className="band-shade" />
         </div>
         <div className="band-copy">
