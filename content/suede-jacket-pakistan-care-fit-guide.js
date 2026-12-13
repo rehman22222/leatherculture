@@ -83,7 +83,7 @@ module.exports = {
 
 <p>Words such as <strong>suede</strong>, <strong>original leather</strong> and <strong>pure leather type</strong> should start a conversation, not finish it. Ask what the shell is made from, whether the listing identifies a hide or surface finish, what the lining is made from and whether a coating has been applied. This turns a broad label into information you can compare between listings.</p>
 
-<p>Do not assume that a soft, brushed-looking surface automatically answers every material question. Request close-up photos of the collar, seams, inside label area and cuffs. Ask whether the seller can confirm the exact material for the product and colour you selected. If the answer is unclear, do not fill in the missing details yourself.</p>
+<p>Suede made from animal hide and synthetic suede-style materials are different; a brushed-looking surface alone does not establish composition. Request close-up photos of the collar, seams, inside label area and cuffs. Ask whether the seller can confirm the exact material for the product and colour you selected. If the answer is unclear, do not fill in the missing details yourself.</p>
 
 <ul>
 <li><strong>Original leather:</strong> ask for the actual outer-material description, not only a marketing phrase.</li>
@@ -118,9 +118,9 @@ module.exports = {
 
 <p>A jacket's care needs are part of its value. Keep the product-specific instructions from the seller, because the right routine depends on the material and finish. As a general starting point, use a broad hanger that supports the shoulders, allow the jacket to air after wear and keep it away from direct heat and long-term sealed plastic storage.</p>
 
-<p>In Karachi's humid or monsoon periods, choose a dry, ventilated storage space. The Canadian Conservation Institute notes that relative humidity above 65% favours mould growth on leather, skins, furs and parchment. If a jacket gets wet, empty the pockets, reshape it gently and let it dry at room temperature. Do not speed it up with a heater, hair dryer or direct sun.</p>
+<p>In Karachi's humid or monsoon periods, choose a dry, ventilated storage space. The Canadian Conservation Institute notes that relative humidity above 65% favours mould growth on leather, skins, furs and parchment. If a jacket gets wet, follow its care label or ask the seller or a qualified specialist for advice for that particular finish.</p>
 
-<p>For a brushed or suede-like finish, do not test random cleaners on the visible front. Ask the seller for the recommended cleaner or brush and test any approved product in an inconspicuous area first. See our <a href="/blog/leather-jacket-care-pakistan">leather jacket care guide for Pakistan</a> for broader storage and cleaning reminders.</p>
+<p>For a brushed or suede-like finish, do not test random cleaners on the visible front. Ask the seller or a qualified specialist for finish-specific advice before applying a cleaner or brushing it. See our <a href="/blog/leather-jacket-care-pakistan">leather jacket care guide for Pakistan</a> for broader storage and cleaning reminders.</p>
 
 <h2 id="online">6. Use this online-order checklist</h2>
 
@@ -161,5 +161,5 @@ module.exports = {
 
 <h2>Buy with clear information, then wear it often</h2>
 
-<p>A good suede jacket purchase is not about chasing a label. It is about choosing a colour and cut that suit your own plans, confirming the material in clear language, checking measurements and knowing how you will care for it. Compare the <a href="/shop">current LeatherCulture collection</a>, use the checklist above and ask your questions before placing an online order.</p>`
+<p>A good suede jacket purchase is not about chasing a label. It is about choosing a colour and cut that suit your own plans, confirming the material in clear language, checking measurements and knowing how you will care for it. Suede availability and the shell material of individual LeatherCulture jackets are unconfirmed. Check the <a href="/shop">current collection</a> and ask the team about the exact item before ordering.</p>`
 };

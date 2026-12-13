@@ -237,7 +237,7 @@ module.exports = {
 
 <p>How much difference can a finish make? One <a href="https://www.leathermag.com/analysis/definitions-standards/" rel="noopener" target="_blank">Leather International summary</a> of the European furniture-leather standard EN 13336 put the wet-rub requirement at 250 rubs for pigmented leather against 80 for semi-aniline. That is furniture rather than fashion, and the article dates from 2008, but it shows why two items sold as pure leather can age so differently.</p>
 
-<p>Here is a quick shop test, if the seller allows it. Put one small drop of water on a hidden area and watch for a few seconds. If it soaks in and darkens the surface, the finish is light and closer to aniline. If it sits on top, there is a protective coating. Wipe it off straight away either way.</p>
+<p>A water drop cannot reliably identify leather or its finish, and it may mark the surface. Ask the seller for the written material and finish description; do not apply water without permission and material-specific guidance.</p>
 
 <h2 id="decoder">What do common Pakistani leather labels really mean?</h2>
 
@@ -361,7 +361,7 @@ module.exports = {
 <p>It can be. Buffalo is generally thick and hard-wearing, with a coarser grain and more visible pores than cow, which makes it a good choice for boots, sandals and rugged bags. Quality still depends on the layer, the tanning and the construction, so the animal alone does not settle the matter.</p>
 
 <h3>Is pure leather waterproof?</h3>
-<p>No. Heavily finished leather resists light rain better than aniline or suede, but none of them is waterproof. If a piece gets wet, blot it with a soft cloth and leave it to air-dry, well away from heaters and strong sun.</p>
+<p>Water resistance depends on the material, finish and construction; do not assume a jacket is waterproof. Follow the care label for the specific item, or ask the seller or a qualified specialist if instructions are missing.</p>
 
 <h3>What is the difference between pure leather and PU leather or rexine?</h3>
 <p>Pure leather comes from a tanned hide with its natural fibres intact. PU and rexine are synthetic coatings on a backing, usually fabric, made to look like leather. A cut edge often gives it away, because leather shows fibres while a synthetic shows a fabric layer under a plastic skin.</p>
@@ -370,7 +370,7 @@ module.exports = {
 <p>Look at a cut edge for fibres rather than a fabric backing, press the surface to see whether natural creases form, and check whether the pattern repeats exactly. No single test is proof, especially with stamped or corrected leather. Our <a href="/blog/real-leather-vs-faux-leather">four quick checks</a> explain each one.</p>
 
 <h3>How much does a pure leather jacket cost in Pakistan?</h3>
-<p>Prices vary too widely for one honest figure, because animal, layer, finish, construction and brand all change the cost. A price alone cannot prove the material. LeatherCulture's current jackets were listed at Rs 15,000 each on 1 November 2026, and our <a href="/blog/leather-jacket-price-pakistan">price guide</a> explains how to compare the full delivered cost.</p>
+<p>Prices vary too widely for one honest figure, because animal, layer, finish, construction and brand all change the cost. A price alone cannot prove the material. Check the <a href="/shop">current collection</a> for live prices; our <a href="/blog/leather-jacket-price-pakistan">price guide</a> explains how to compare the full delivered cost.</p>
 
 <h2>Buy the description, not the slogan</h2>
 

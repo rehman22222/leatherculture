@@ -1,0 +1,99 @@
+/* 02 Best sellers rail + shared hanger parts and buttons: values from the design hand-off. */
+.wrap { max-width: 1140px; margin: 0 auto; }
+.row-end { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.chip-grey { background: #f1f1f1; }
+.muted-13 { font-size: 13px; color: #777; }
+
+.pill {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: none; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.pill-dark { background: #000; color: #fff; }
+.pill-dark:hover { color: #fff; }
+.pill-grey { background: #ececec; color: #000; font-size: 14px; }
+.pill-white { background: #fff; color: #000; font-size: 15px; padding: 0 18px; }
+.pill-glass { background: rgba(255, 255, 255, 0.2); color: #fff; font-size: 15px; padding: 0 18px; }
+.pill-glass:hover { color: #fff; }
+.pill-white-on-grey { background: #fff; color: #000; }
+.pill-chip { background: #eee; font-size: 14px; }
+.pill-48 { min-height: 48px; padding: 0 22px; font-size: 15px; }
+.pill-50 { min-height: 50px; padding: 0 24px; font-size: 15px; }
+.round-btn { width: 48px; height: 48px; border-radius: 50%; border: none; background: #f1f1f1; font-size: 18px; cursor: pointer; }
+
+/* hanger: hook, stem, wooden neck block */
+.hook { position: relative; height: 30px; z-index: 2; }
+.hook-curve {
+  position: absolute; left: 50%; top: 0; width: 20px; height: 20px; margin-left: -14px; border: 2.5px solid #8c8c8c;
+  border-left-color: transparent; border-bottom-color: transparent; border-radius: 50%; transform: rotate(-20deg);
+}
+.hook-stem {
+  position: absolute; left: 50%; top: 12px; width: 2.5px; height: 24px; margin-left: -1.25px;
+  background: linear-gradient(90deg, #6f6f6f, #d9d9d9, #7f7f7f); border-radius: 2px;
+}
+.hook-sm { height: 26px; }
+.hook-sm .hook-curve { width: 18px; height: 18px; margin-left: -12px; }
+.hook-sm .hook-stem { top: 11px; height: 20px; border-radius: 0; }
+.hanger-body { position: relative; aspect-ratio: 291 / 342; }
+.jacket-view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; will-change: transform, opacity; }
+.hanger-neck-stem {
+  position: absolute; left: 50%; top: 0; width: 2.5px; height: calc(1.5% + 2px); margin-left: -1.25px;
+  background: linear-gradient(90deg, #6f6f6f, #d9d9d9, #7f7f7f);
+}
+.hanger-neck {
+  position: absolute; left: 50%; top: 1.5%; width: 12px; height: 8px; margin-left: -6px; border-radius: 2px 2px 4px 4px;
+  background: linear-gradient(180deg, #a87a4a, #6b4524); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.rail-sec { position: relative; height: 512vh; background: #fff; }
+.rail-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #fff; }
+.rail-head { position: absolute; left: 0; right: 0; top: 0; padding: 88px 20px 0; }
+.rail-title { margin: 12px 0 0; font-weight: 400; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; letter-spacing: -0.02em; }
+.rail-bar {
+  position: absolute; left: 0; right: 0; top: calc(34vh - 2px); height: 6px; border-radius: 3px;
+  background: linear-gradient(180deg, #e9e9e9, #9c9c9c 45%, #6e6e6e); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  transform: scaleX(0); will-change: transform;
+}
+.rail-hangers { position: absolute; left: 0; right: 0; top: 34vh; bottom: 0; }
+.hanger {
+  position: absolute; left: 50%; top: -11px; width: 300px; cursor: pointer; transform-origin: 50% 0; touch-action: pan-y;
+  user-select: none; -webkit-user-select: none; will-change: transform, opacity;
+}
+.hanger-swing { position: relative; width: 100%; transform-origin: 50% 8px; will-change: transform; }
+.hanger-cloth { position: absolute; inset: 0; transform-origin: 50% 0; will-change: transform; }
+.hanger-floor {
+  position: absolute; left: 16%; right: 16%; bottom: -18px; height: 20px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0) 70%);
+}
+.price-tag-wrap { position: absolute; inset: 0; pointer-events: none; }
+.price-thread {
+  position: absolute; left: calc(50% + 6px); top: calc(1.5% + 5px); width: 1px; height: 58px; background: #b5b5b5;
+  transform-origin: 0 0; transform: rotate(-38deg);
+}
+.price-tag {
+  position: absolute; left: calc(50% + 40px); top: calc(1.5% + 48px); width: 62px; padding: 7px 5px 8px; background: #fff;
+  border-radius: 2px; box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04); text-align: center;
+  font-size: 10px; line-height: 1.35; letter-spacing: 0.04em; color: #000; transform: rotate(4deg);
+}
+.price-hole { width: 5px; height: 5px; border-radius: 50%; border: 1px solid #aaa; margin: 0 auto 4px; }
+.price-amount { font-weight: 600; }
+
+.rail-info {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 40%);
+}
+.rail-info-row { padding-top: 40px; }
+.rail-info-text { min-width: 0; }
+.rail-name { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -0.025em; margin-top: 6px; }
+.rail-price { font-size: 20px; margin-top: 6px; }
+.rail-hint { margin-top: 8px; }
+.rail-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rail-actions .pill-grey { min-height: 48px; padding: 0 18px; font-size: 15px; background: #f1f1f1; }
+.rail-progress { margin-top: 18px; height: 2px; background: #e3e3e3; position: relative; overflow: hidden; border-radius: 2px; }
+.rail-progress-bar { position: absolute; inset: 0; background: #000; transform-origin: 0 50%; transform: scaleX(0.2); will-change: transform; }
+
+@media (max-width: 899px) {
+  /* Products become a gesture-controlled carousel on touch screens, not a long scroll scene. */
+  .rail-sec { height: 100svh; min-height: 620px; }
+  .rail-hangers { touch-action: pan-y; }
+  .rail-hint { font-size: 12px; }
+}

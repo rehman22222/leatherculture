@@ -160,5 +160,5 @@ module.exports = {
 
 <h2>Choose for the day you actually have</h2>
 
-<p>The best work bag is the one that supports your routine without becoming a burden. Choose a briefcase for focused, formal carry; choose a backpack for longer movement and more equipment. Then choose the material and construction with the same care. Browse the <a href="/shop">LeatherCulture collection</a> for current pieces or <a href="/contact">contact the team</a> for product details.</p>`
+<p>The best work bag is the one that supports your routine without becoming a burden. Choose a briefcase for focused, formal carry; choose a backpack for longer movement and more equipment. Then choose the material and construction with the same care. This is a general comparison; briefcases and backpacks are not currently listed in the LeatherCulture shop. <a href="/contact">Contact the team</a> about availability.</p>`
 };

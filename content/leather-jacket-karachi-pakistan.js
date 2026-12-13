@@ -139,7 +139,7 @@ module.exports = {
 
 <p>Storage matters as much as the first purchase. After wearing the jacket, let it air briefly before placing it in a cupboard. Use a broad hanger that supports the shoulders and keep it away from direct heat and long-term sealed plastic storage.</p>
 
-<p>Humidity deserves attention in coastal or monsoon conditions. The Canadian Conservation Institute notes that relative humidity above 65% favours mould growth on leather. A dry, ventilated space and breathable cover are safer than a tightly sealed plastic bag. If the jacket gets wet, remove items from the pockets, reshape it gently and allow it to dry at room temperature away from a heater.</p>
+<p>Humidity deserves attention in coastal or monsoon conditions. The Canadian Conservation Institute notes that relative humidity above 65% favours mould growth on leather. A dry, ventilated space and breathable cover are safer than a tightly sealed plastic bag. If the jacket gets wet, follow its care label or ask the seller or a qualified specialist for finish-specific guidance.</p>
 
 <h2 id="style">7. Build a small outfit formula around one jacket</h2>
 
@@ -156,13 +156,13 @@ module.exports = {
 <p>Ask for the exact garment measurements, the outer material, lining, finish, detailed photographs and written delivery and return terms. Those answers are more useful than a broad original-leather label alone.</p>
 
 <h3>Which pure leather type is best for a jacket?</h3>
-<p>No pure leather type wins for every buyer. Cowhide or buffalo can give a structured feel, goatskin can balance strength and weight, and softer lamb or sheep leather may feel different on the body. Also check the lining, seams, zip and overall fit.</p>
+<p>No pure leather type wins for every buyer; feel and durability also depend on thickness, finish and construction. Also check the lining, seams, zip and overall fit.</p>
 
 <h3>How do I choose a leather jacket size online in Pakistan?</h3>
 <p>Measure a jacket you already like, compare chest, shoulder, sleeve and length measurements, then account for the layer you expect to wear underneath. Ask for help if your measurements fall between listed sizes.</p>
 
 <h3>How should I store a leather jacket in Karachi?</h3>
-<p>Hang it on a broad hanger in a dry, ventilated place. Avoid direct heat, direct sun and sealed plastic storage. If it becomes wet, reshape it gently and air-dry it at room temperature.</p>
+<p>Hang it on a broad hanger in a dry, ventilated place. Avoid direct heat, direct sun and sealed plastic storage. If it becomes wet, follow the item-specific care label or seek qualified advice.</p>
 
 <h2>Choose the jacket for the life you actually live</h2>
 

@@ -1312,6 +1312,32 @@
     enhanceProductDetail();
   }
 
+  // The motion homepage uses price tags outside ordinary product cards, so the generic
+  // card synchroniser cannot reach them. Keep their values and caption on the same live
+  // catalogue record used by the rest of the storefront.
+  function syncHomepageCatalogueFacts() {
+    const pathname = location.pathname.replace(/\/$/, "") || "/";
+    if (pathname !== "/" || !settings) return;
+    const products = (settings.products || []).filter((product) => product.enabled !== false);
+    document.querySelectorAll(".price-amount").forEach((node, index) => {
+      if (products[index]?.price) node.textContent = products[index].price;
+    });
+    document.querySelectorAll(".pdp").forEach((modal) => {
+      const name = (modal.querySelector(".pdp-name")?.textContent || "").trim();
+      const product = products.find((item) => name === item.name || name.startsWith(`${item.name} `)) || products[0];
+      const price = modal.querySelector(".pdp-price span");
+      if (price && product?.price) price.textContent = product.price;
+    });
+    const values = products.map((product) => Number(String(product.price || "").replace(/[^0-9.]/g, ""))).filter(Boolean);
+    if (!values.length) return;
+    const low = Math.min(...values).toLocaleString("en-PK");
+    const high = Math.max(...values).toLocaleString("en-PK");
+    const range = low === high ? `Rs ${low}` : `Rs ${low}–${high}`;
+    Array.from(document.querySelectorAll(".hero-cap-c div")).filter((node) => /jacket/i.test(node.textContent || "") && /cash on delivery/i.test(node.textContent || "")).forEach((node) => {
+      node.textContent = `${products.length} jackets · ${range} · Cash on delivery`;
+    });
+  }
+
   function syncProductSchema() {
     const product = currentProductFromPath();
     const script = document.querySelector("script[type='application/ld+json'][data-lc-seo]");
@@ -1386,7 +1412,24 @@
 
   function applySettings() {
     if (!settings) return;
+    const claimCopy = {
+      c6f683ca7a: ['Genuine leather jackets, heavyweight hoodies, shirts and trousers built for daily wear and made to last for years.', 'Explore current jacket designs and ask our team about the material and construction of each item.'],
+      d1fe76475f: ['Explore genuine leather jackets, coats, hoodies, shirts and trousers, crafted with care and delivered nationwide.', 'Explore current jacket designs, compare prices and ask our team about materials before ordering.'],
+      '6fdef98b49': ["LeatherCulture is a Pakistani brand built on one promise: genuine leather, honest craftsmanship and designs that stay relevant season after season. From our first jacket to today's full collection, every piece is made to be worn, loved and passed on.", 'LeatherCulture offers jacket designs for everyday wear. Ask our team for the material and construction details of the item you are considering.'],
+      '0a30b7e698': ['How to style, wear and care for genuine leather, plus a look behind the scenes at how our pieces are made.', 'Explore jacket styling, buying and care guides, and ask for product-specific material details.']
+    };
+    for (const [key, [oldText, neutral]] of Object.entries(claimCopy)) {
+      if (settings.content?.values?.[key] === oldText) settings.content.values[key] = neutral;
+    }
+    if (settings.hero?.subtitle === 'Genuine leather jackets, coats and modern wear from LeatherCulture, handcrafted in Pakistan and delivered to your door with cash on delivery.') settings.hero.subtitle = 'Explore LeatherCulture jacket designs and ask for the material details of each item before ordering.';
+    if (settings.footer?.description === 'Genuine leather jackets and modern wear, handcrafted in Pakistan and delivered nationwide.') settings.footer.description = 'Modern jackets delivered nationwide.';
     normalizeStoreCategories();
+    if (settings.content?.values) settings.content.values["8823b9751c"] = "Customer support";
+    if (settings.content?.values) settings.content.values["01f7ac959c"] = "Our collection";
+    if (settings.sections?.bestSellers) {
+      settings.sections.bestSellers.kicker = "Our collection";
+      settings.sections.bestSellers.title = "Our leather jackets and wear";
+    }
     if (settings.content?.values) settings.content.values["6f2c3442a7"] = "Quality checked";
     if (window.LeatherCultureCart) window.LeatherCultureCart.configure(settings);
     setLogoBrand();
@@ -1396,6 +1439,7 @@
     setLinksAndInputs();
     setImageData();
     setProductData();
+    syncHomepageCatalogueFacts();
     syncCatalogLinks();
     syncCategoryDirectory();
     syncProductSchema();
@@ -1519,6 +1563,15 @@
         ? `${customerReviews.length} verified customer reviews`
         : "Verified customer review";
       if (pill && pill.textContent.trim() !== label) pill.textContent = label;
+    });
+  }
+
+  // Never let the exported motion template show seeded testimonials. The static build
+  // removes the section, and this guard covers source previews before a build is made.
+  function hideUnverifiedReviewTemplate() {
+    if (Array.isArray(customerReviews) && customerReviews.length) return;
+    document.querySelectorAll("section[data-screen-label='05 Reviews']").forEach((section) => {
+      section.style.display = "none";
     });
   }
 
@@ -1710,6 +1763,7 @@
       moveVideoAfterBestSellers();
       cleanVisibleBranding();
       hidePlaceholderLogos();
+      hideUnverifiedReviewTemplate();
       placeAnswers();
       enforceSingleH1();
       enforceHeadingLevels();

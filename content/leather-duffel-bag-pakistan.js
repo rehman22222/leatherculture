@@ -155,7 +155,7 @@ module.exports = {
 </table>
 </div>
 
-<p>During humid periods, store a leather travel bag dry and ventilated rather than sealed in plastic. If you are comparing a compact daily carry instead, browse the current <a href="/shop">LeatherCulture collection</a> or <a href="/contact">ask the team</a> for product information before ordering.</p>
+<p>For storage, follow the care instructions for the bag's material and finish. This guide discusses duffels generally; they are not currently listed in the LeatherCulture shop. <a href="/contact">Ask the team</a> about product availability.</p>
 
 <h2 id="care">Care and storage in Pakistan</h2>
 

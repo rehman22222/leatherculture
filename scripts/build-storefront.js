@@ -12,6 +12,8 @@ const { shippingDetails, returnPolicy } = require("../shop/commerce-schema");
 const { sourcesFor } = require("../lib/citations");
 const { socialWidget } = require("../lib/social-links");
 const { siteFooterParts } = require("../lib/site-footer");
+const { prepareStorefrontOutput } = require("../lib/development-output");
+const { renderBlogPost } = require("../lib/blog-renderer");
 
 const root = path.resolve(__dirname, "..");
 const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
@@ -230,7 +232,12 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   const pageSeo = product || settings.pages?.find(page => page.path === pathname);
   // The journal is the site's main regional knowledge hub. Keep its SERP snippet explicit about
   // Pakistan even if an older CMS page record still has the generic template title.
-  const marketPageSeo = pathname === "/blog" ? {
+  const marketPageSeo = pathname === "/" ? {
+    ...pageSeo,
+    metaTitle: "Leather Jackets in Pakistan | LeatherCulture",
+    metaDescription: "Shop LeatherCulture leather jackets online in Pakistan. Compare current prices in Pakistani rupees, available sizes and cash-on-delivery ordering nationwide.",
+    keywords: "leather jackets Pakistan, leather jacket price Pakistan, original leather jacket Pakistan, buy leather jacket online Pakistan"
+  } : pathname === "/blog" ? {
     ...pageSeo,
     metaTitle: "Leather Buying Guides for Pakistan | LeatherCulture Journal",
     metaDescription: "Read practical Pakistan-focused guides on leather jackets, original leather, sizing, prices, care and ordering online from LeatherCulture.",
@@ -293,6 +300,9 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   replacements.set("test@gmail.com", settings.footer?.email || "contact@leatherculture.shop");
   replacements.set("Change your mind? Return any item easily within thirty days.", policy);
   replacements.set("Easy Returns", "Returns and exchanges");
+  replacements.set("4.9/5 rating", "Customer support");
+  replacements.set("Best sellers", "Our collection");
+  replacements.set("Our best selling leather jackets and wear", "Our leather jackets and wear");
   replacements.set("Trusted Quality", "Quality checked");
   replacements.set("Secure Payments", "Cash on delivery");
   replacements.set("Shop confidently with our secure, encrypted checkout.", settings.checkout?.codNote || "Pay in cash when your order arrives.");
@@ -307,7 +317,7 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
     // headline: the word "Premium" once became "Premium leather", printing "leather" twice in the H1.
     if (node.is("[data-m='hw']")) return;
     if (normalize(node.text()) === "+001 234 567 890") node.attr("data-lc-phone", "true");
-    const value = replacements.get(normalize(node.text()));
+    const value = node.closest('.lc-root').length ? undefined : replacements.get(normalize(node.text()));
     if (typeof value === "string" && value) node.text(value);
     if (deliveryEstimate && !node.children().length && /3[-–]5 working days/i.test(node.text())) node.text(node.text().replace(/3[-–]5 working days/gi, deliveryEstimate));
   });
@@ -344,6 +354,22 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   // Resolve demo catalogue slots before rewriting retired links. Keep one assignment per
   // template slug so desktop/mobile copies show the same live product without hydration.
   const liveProducts = (settings.products || []).filter(item => item.enabled !== false);
+  // The motion-template homepage has decorative price tags outside its product-card links.
+  // Keep those tags and its short catalogue caption connected to the same live product
+  // records as the shop, checkout and Product schema rather than a retired hard-coded price.
+  if (pathname === "/") {
+    // React displays "Check price" until its live catalogue request succeeds;
+    // changing its server-rendered markup here would create a hydration mismatch.
+    const values = liveProducts.map(item => priceValue(item.price)).filter(Boolean);
+    if (values.length) {
+      const low = Math.min(...values).toLocaleString("en-PK");
+      const high = Math.max(...values).toLocaleString("en-PK");
+      const range = low === high ? `Rs ${low}` : `Rs ${low}–${high}`;
+      $(".hero-cap-c div").filter((_, element) => !$(element).closest('.lc-root').length && /jacket/i.test(normalize($(element).text())) && /cash on delivery/i.test(normalize($(element).text()))).text(`${liveProducts.length} jackets · ${range} · Cash on delivery`);
+    }
+    // The recovered homepage source uses these cards for neutral buying guidance;
+    // keep its React-owned markup intact for hydration.
+  }
   const catalogSlots = $("a[data-lc-template-slug],a[href*='/shop/']").filter((_, element) => {
     const node = $(element);
     return node.find("img").length && /(?:^|\/)shop(?:\/|$)/.test(node.attr("href") || "");
@@ -397,7 +423,7 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
     });
     node.find("img").attr("src", cardImage(item.image)).attr("alt", item.alt || item.name).removeAttr("srcset");
   });
-  if (pathname === "/shop") $("h1").text("Leather Goods in Pakistan");
+  if (pathname === "/shop") $("h1").text("Leather Jackets in Pakistan");
   if (product) {
     $("h1").text(product.name);
     $("[data-framer-name='Pricing']").each((_, element) => {
@@ -799,7 +825,33 @@ function frontLoad($, settings, assets, pathname) {
 
 async function buildStorefront(settings, posts, site) {
   settings = normalizeStoreCategories(structuredClone(settings));
+  // Qualify only the known, unverified blanket marketing copy. Leave any later
+  // owner-provided replacement untouched; product-specific details remain in the catalogue.
+  const claimCopy = {
+    c6f683ca7a: ['Genuine leather jackets, heavyweight hoodies, shirts and trousers built for daily wear and made to last for years.', 'Explore current jacket designs and ask our team about the material and construction of each item.'],
+    d1fe76475f: ['Explore genuine leather jackets, coats, hoodies, shirts and trousers, crafted with care and delivered nationwide.', 'Explore current jacket designs, compare prices and ask our team about materials before ordering.'],
+    '6fdef98b49': ["LeatherCulture is a Pakistani brand built on one promise: genuine leather, honest craftsmanship and designs that stay relevant season after season. From our first jacket to today's full collection, every piece is made to be worn, loved and passed on.", 'LeatherCulture offers jacket designs for everyday wear. Ask our team for the material and construction details of the item you are considering.'],
+    '0a30b7e698': ['How to style, wear and care for genuine leather, plus a look behind the scenes at how our pieces are made.', 'Explore jacket styling, buying and care guides, and ask for product-specific material details.']
+  };
+  for (const [key, [oldText, neutral]] of Object.entries(claimCopy)) {
+    if (settings.content?.values?.[key] === oldText) settings.content.values[key] = neutral;
+  }
+  if (settings.hero?.subtitle === 'Genuine leather jackets, coats and modern wear from LeatherCulture, handcrafted in Pakistan and delivered to your door with cash on delivery.') settings.hero.subtitle = 'Explore LeatherCulture jacket designs and ask for the material details of each item before ordering.';
+  if (settings.footer?.description === 'Genuine leather jackets and modern wear, handcrafted in Pakistan and delivered nationwide.') settings.footer.description = 'Modern jackets delivered nationwide.';
   localizePakistaniPageMetadata(settings);
+  // These descriptions use visible design features only. Material and construction
+  // details must come from the product record after the owner has verified them.
+  const productSearchMetadata = {
+    "the-blade": ["Black Hooded Jacket – The Blade | LeatherCulture", "Explore The Blade black hooded jacket. Compare photos, current price and available sizes before ordering online in Pakistan."],
+    "the-heritage": ["Brown Collared Jacket – The Heritage | LeatherCulture", "Explore The Heritage brown collared jacket with a centre zip. Check photos, current price and available sizes in Pakistan."],
+    "the-vibe": ["Black and White Contrast Jacket – The Vibe | LeatherCulture", "Explore The Vibe black jacket with white contrast panels. Check photos, current price and sizes before ordering in Pakistan."],
+    "the-nomad": ["Olive Green Stand Collar Jacket – The Nomad | LeatherCulture", "Explore The Nomad olive green stand collar jacket. Compare photos, current price and available sizes in Pakistan."],
+    "the-rune": ["Black Asymmetric Jacket – The Rune | LeatherCulture", "Explore The Rune black asymmetric jacket. Check its photos, current price and available sizes before ordering in Pakistan."]
+  };
+  settings.products = (settings.products || []).map(product => {
+    const seo = productSearchMetadata[product.slug];
+    return seo ? { ...product, metaTitle: seo[0], metaDescription: seo[1] } : product;
+  });
   // The page text groups are defined in server.js: use the version being deployed, not whichever version
   // the backend happens to run while this build fetches its data.
   const serverSource = await fs.readFile(path.join(root, "server.js"), "utf8");
@@ -808,17 +860,29 @@ async function buildStorefront(settings, posts, site) {
   settings.checkout.returnsPolicy = settings.checkout.returnsPolicy?.trim() || fallbackPolicy;
   settings.content.values.a496f4bd68 = settings.checkout.returnsPolicy;
   settings.content.values["6f2c3442a7"] = "Quality checked";
-  const output = path.join(root, "dist");
-  if (path.dirname(output) !== root || path.basename(output) !== "dist") throw new Error("Invalid output path");
-  await fs.rm(output, { recursive: true, force: true });
-  await fs.mkdir(output, { recursive: true });
+  const output = await prepareStorefrontOutput();
   const source = await fs.readFile(path.join(root, "store-override.js"), "utf8");
   const bindings = JSON.parse(source.match(/const textBindings = (\[[\s\S]*?\n  \]);/)[1].replace(/,\s*]/g, "]"));
   const imageAlts = JSON.parse(source.match(/const imageAlts = (\{[\s\S]*?\n  \});/)[1].replace(/,\s*}/g, "}"));
   // The motion homepage is a static Next export. Its CSS and client runtime live in /_next,
   // so Vercel must receive that directory alongside the existing public storefront routes.
   const publicDirectories = ["_next", "assets", "about", "account", "admin", "blog", "cart", "checkout", "contact", "order", "review", "shop"];
-  for (const name of publicDirectories) await fs.cp(path.join(root, name), path.join(output, name), { recursive: true });
+  for (const name of publicDirectories) {
+    if (process.env.LC_ENV === 'staging' && name === 'blog') {
+      await fs.mkdir(path.join(output, 'blog'), { recursive: true });
+      await fs.copyFile(path.join(root, 'blog', 'index.html'), path.join(output, 'blog', 'index.html'));
+      for (const post of posts) {
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) throw new Error('Invalid staging blog slug');
+        const folder = path.join(output, 'blog', post.slug);
+        await fs.mkdir(folder, { recursive: true });
+        await fs.writeFile(path.join(folder, 'index.html'), renderBlogPost(post, settings, { headers: { host: new URL(site).host, 'x-forwarded-proto': 'https' } }));
+      }
+    } else await fs.cp(path.join(root, name), path.join(output, name), { recursive: true });
+  }
+  // The homepage is rebuilt from its recovered React source, while other routes retain
+  // their existing static exports. Keep its hashed client chunks beside the other assets.
+  const homepageExport = path.join(process.env.LC_HOMEPAGE_SOURCE ? path.resolve(process.env.LC_HOMEPAGE_SOURCE) : path.join(root, 'homepage-src'), 'out');
+  await fs.cp(path.join(homepageExport, '_next'), path.join(output, '_next'), { recursive: true });
   // The source tree contains retired Framer product templates. Do not copy them
   // into a deployment after they have been removed from the live catalogue.
   const activeSlugs = new Set((settings.products || []).filter(p => p.enabled !== false).map(p => p.slug));
@@ -852,6 +916,7 @@ async function buildStorefront(settings, posts, site) {
   for (const name of ["index.html", "404.html", "favicon.ico", "brand-override.css", "store.css", "store-override.js", "cart.js", "site-config.js", "robots.txt", "sitemap.xml", "llms.txt"]) {
     await fs.copyFile(path.join(root, name), path.join(output, name));
   }
+  await fs.copyFile(path.join(homepageExport, 'index.html'), path.join(output, 'index.html'));
   async function transform(directory) {
     for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
       const file = path.join(directory, entry.name);
@@ -914,6 +979,17 @@ async function buildStorefront(settings, posts, site) {
     await fs.writeFile(path.join(output, pathname.slice(1), "index.html"), renderPolicyPage(kind, settings));
   }
   await addSiteChrome(output);
+  // The homepage subtree is owned by React. Storefront materialization adds
+  // metadata and non-React chrome, but changing React's SSR text, image props
+  // or comments makes its first client render disagree with the HTML.
+  const homepageFile = path.join(output, 'index.html');
+  const originalHomepage = cheerio.load(await fs.readFile(path.join(homepageExport, 'index.html'), 'utf8'));
+  const materializedHomepage = cheerio.load(await fs.readFile(homepageFile, 'utf8'));
+  const originalReactRoot = originalHomepage('.lc-root');
+  const renderedReactRoot = materializedHomepage('.lc-root');
+  if (originalReactRoot.length !== 1 || renderedReactRoot.length !== 1) throw new Error('Homepage React root must be present exactly once');
+  renderedReactRoot.replaceWith(originalHomepage.html(originalReactRoot));
+  await fs.writeFile(homepageFile, materializedHomepage.html());
   const products = (settings.products || []).filter(p => p.enabled !== false);
   const pages = ["/", "/about", "/shop", "/blog", "/contact"];
   // lastmod only where the date is known: journal posts and the policies.
@@ -942,7 +1018,11 @@ async function buildStorefront(settings, posts, site) {
   await fs.writeFile(path.join(output, "llms-full.txt"), llmsFull(brief, settings, products, posts, site, home));
   await fs.mkdir(path.join(output, ".well-known"), { recursive: true });
   await fs.writeFile(path.join(output, ".well-known", "ai.txt"), aiText(site));
-  console.log("Generated storefront HTML, policies, sitemap and AI guidance files in dist/");
+  if (process.env.LC_ENV === 'staging') {
+    await require('../lib/staging-output').markStagingNoindex(output, site);
+    await fs.writeFile(path.join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+  }
+  console.log(`Generated storefront HTML, policies, sitemap and AI guidance files in ${output}`);
 }
 
 // The short version of llms.txt: who the store is and where to look.

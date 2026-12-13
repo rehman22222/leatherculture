@@ -71,7 +71,7 @@ module.exports = {
 
 <figure class="editorial-photo">
 <img src="/assets/images/original-leather-craft-pakistan.png" alt="Leather artisan carefully placing paper pattern pieces on black leather at a worktable" width="1700" height="960" loading="lazy" decoding="async">
-<figcaption>Pattern placement is a practical craft decision: it helps determine where natural grain, seams and stress points will sit on the finished item. This is an editorial workshop image.</figcaption>
+<figcaption>Pattern placement helps determine where grain, seams and stress points sit. This editorial illustration does not establish where or how a particular LeatherCulture item was made.</figcaption>
 </figure>
 
 <h2 id="journey">From hide to finished piece: the practical journey</h2>

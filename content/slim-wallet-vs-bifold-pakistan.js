@@ -153,5 +153,5 @@ module.exports = {
 
 <h2>Choose the capacity you will use</h2>
 
-<p>A wallet should simplify your day, not become a tiny storage drawer. Choose slim when your carry is light, choose a bifold when your essentials need space, and judge the original leather by clear material information and careful construction. Visit the <a href="/shop">LeatherCulture shop</a> for current pieces or <a href="/contact">contact the team</a> for product information.</p>`
+<p>A wallet should simplify your day, not become a tiny storage drawer. Choose slim when your carry is light, choose a bifold when your essentials need space, and judge the material by clear information and careful construction. This is a general comparison; wallets are not currently listed in the LeatherCulture shop. <a href="/contact">Contact the team</a> about availability.</p>`
 };

@@ -168,5 +168,5 @@ module.exports = {
 
 <h2>Choose a backpack that fits the full workday</h2>
 
-<p>The right leather laptop backpack balances protection, comfort and organisation. Measure first, compare the carrying system, ask clear material questions and buy from a seller whose dimensions and exchange terms are easy to understand. Browse the <a href="/blog">LeatherCulture journal</a> for more buying guides or <a href="/contact">contact the team</a> for current product information.</p>`
+<p>The right leather laptop backpack balances protection, comfort and organisation. Measure first, compare the carrying system, ask clear material questions and buy from a seller whose dimensions and return terms are easy to understand. This is a general buying guide; backpacks are not currently listed in the LeatherCulture shop. Browse the <a href="/blog">LeatherCulture journal</a> or <a href="/contact">ask the team</a> about availability.</p>`
 };

@@ -52,7 +52,7 @@ module.exports = {
 
 <div class="article-toc">
 <strong>Quick answer</strong>
-<p>Choose original leather when the seller clearly explains the material, the construction suits your use and you are comfortable with simple care over time. Consider faux leather when its specific price, look and expected lifespan fit a short-term or occasional need. Do not rely on a photo, smell test or one marketing phrase to decide.</p>
+<p>Choose original leather when the seller clearly explains the material, the construction suits your use and you are comfortable with simple care over time. Consider faux leather when its price, appearance, construction and expected use suit your needs; durability varies by product. Do not rely on a photo, smell test or one marketing phrase to decide.</p>
 </div>
 
 <nav class="article-toc" aria-label="In this guide">
@@ -75,7 +75,7 @@ module.exports = {
 
 <p>Faux leather is an umbrella term for non-animal alternatives designed to give a leather-like appearance. A listing may use terms such as PU, synthetic leather, leatherette or vegan leather. Those words should be clear enough for you to understand what you are purchasing, but they do not predict the experience of every product. A well-made item in either category needs sensible design and construction.</p>
 
-<p>There is also an important limit to online shopping: a photograph is not laboratory proof. ISO 17131 describes microscopy as a method for identifying leather and distinguishing it from other materials. Buyers are not expected to perform that test at home. The practical online equivalent is to seek a clear material description, useful detail photos and a direct answer from the seller before placing an order.</p>
+<p>There is also an important limit to online shopping: a photograph is not laboratory proof. ISO 17131 describes microscopy as a method for identifying leather and distinguishing it from other materials. Buyers are not expected to perform that test at home. A seller description and photographs can inform a purchase but are not equivalent to laboratory verification.</p>
 
 <figure class="editorial-photo">
 <img src="/assets/blog/original-leather-vs-faux-leather-material-detail.webp" alt="Patinated brown leather wallet and belt beside two unlabelled material swatches on a pale stone surface" width="1536" height="1024" loading="lazy" decoding="async">
@@ -127,7 +127,7 @@ module.exports = {
 
 <p><strong>Leather accessories:</strong> For belts, inspect usable length, buckle attachment and edge finishing. For wallets and card holders, count the cards, notes and coins you actually carry. A smaller item is not automatically a lower-stakes purchase if you use it every day.</p>
 
-<p>LeatherCulture's <a href="/collections/leather-jackets">current leather-jacket collection</a> is a practical place to compare silhouettes. The store is also being developed for bags, shoes and accessories; use the live <a href="/shop">shop page</a> and the exact product listing as the final authority for material, price, availability, size and delivery information.</p>
+<p>LeatherCulture's <a href="/collections/leather-jackets">current leather-jacket collection</a> is a practical place to compare silhouettes. The store is also being developed for bags, shoes and accessories; check the live <a href="/shop">shop page</a> for price and availability, and ask the team to confirm any missing shell material, lining or care instructions.</p>
 
 <figure class="editorial-photo">
 <img src="/assets/blog/original-leather-vs-faux-leather-pakistan.webp" alt="Premium brown leather jacket, travel bag, belt and material swatches on a wooden atelier worktable" width="1774" height="887" loading="lazy" decoding="async">

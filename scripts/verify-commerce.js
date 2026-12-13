@@ -57,6 +57,7 @@ for (const match of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
   const page = cheerio.load(fs.readFileSync(path.join(root, url.pathname, "index.html"), "utf8"));
   const data = JSON.parse(page("#lc-product-data").text());
   const productSchema = page("script[type='application/ld+json']").toArray().flatMap(e => { const n = JSON.parse(page(e).text()); return n["@graph"] || [n]; }).find(n => n["@type"] === "Product");
+  assert.equal(Number(productSchema.offers.price), Number(String(data.product.price).replace(/[^0-9.]/g, '')), `Schema price must match catalogue data on ${url.pathname}`);
   assert.deepEqual(productSchema.offers.shippingDetails, shippingDetails(Number(productSchema.offers.price), data.checkout));
   assert.deepEqual(productSchema.offers.hasMerchantReturnPolicy || null, returnPolicy(data.checkout));
   assert.equal(page(".product-related a[href^='/shop/']").length, 4);

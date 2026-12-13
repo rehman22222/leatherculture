@@ -163,5 +163,5 @@ module.exports = {
 
 <h2>Buy with evidence, then enjoy the bag</h2>
 
-<p>The best original leather bag is not simply the one with the strongest label. It is the one whose material, construction and capacity have been shown clearly enough for you to choose with confidence. Take two extra minutes to check the details, keep the product information, and choose a design you will actually carry often. When you are ready to explore understated everyday pieces, visit the <a href="/shop">LeatherCulture shop</a>.</p>`
+<p>The best original leather bag is not simply the one with the strongest label. It is the one whose material, construction and capacity have been shown clearly enough for you to choose with confidence. Take two extra minutes to check the details, keep the product information, and choose a design you will actually carry often. This is a general buying guide; bags are not currently listed in the LeatherCulture shop. <a href="/contact">Ask the team</a> about availability.</p>`
 };

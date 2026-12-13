@@ -7,10 +7,11 @@ const { legalLinks, profileUrl, cardImage } = require("../lib/seo");
 const { CATEGORY_CATALOG, categoryIsIndexable } = require("../lib/category-catalog");
 const typesOf = node => [].concat(node["@type"] || []);
 
-const output = path.join(__dirname, "..", "dist");
+const output = require('../lib/development-output').storefrontOutput();
 const xml = fs.readFileSync(path.join(output, "sitemap.xml"), "utf8");
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]));
 const siteOrigin = "https://www.leatherculture.shop";
+const seenTitles = new Map(), seenDescriptions = new Map();
 const outputFileFor = pathname => pathname === "/"
   ? path.join(output, "index.html")
   : path.join(output, pathname.replace(/^\//, ""), "index.html");
@@ -50,6 +51,16 @@ for (const pathname of ["/admin/", "/api/", "/account/", "/cart/", "/checkout/",
 for (const url of urls) {
   const html = fs.readFileSync(path.join(output, url.pathname, "index.html"), "utf8");
   const $ = cheerio.load(html);
+  const title = $("head title").first().text().trim();
+  const description = ($("head meta[name='description']").attr("content") || "").trim();
+  assert(title, `${url.pathname}: missing title`);
+  assert(description, `${url.pathname}: missing description`);
+  assert(!seenTitles.has(title.toLowerCase()), `${url.pathname}: duplicate title with ${seenTitles.get(title.toLowerCase())}`);
+  assert(!seenDescriptions.has(description.toLowerCase()), `${url.pathname}: duplicate description with ${seenDescriptions.get(description.toLowerCase())}`);
+  seenTitles.set(title.toLowerCase(), url.pathname);
+  seenDescriptions.set(description.toLowerCase(), url.pathname);
+  assert.equal($("head link[rel='canonical']").length, 1, `${url.pathname}: expected one canonical`);
+  assert(!/\bnoindex\b/i.test($("meta[name='robots']").attr("content") || ""), `${url.pathname}: sitemap contains noindex page`);
   const aiReferenceLinks = $("link[data-lc-ai-reference]").map((_, element) => $(element).attr("href")).get();
   assert(aiReferenceLinks.includes("/llms.txt"), `${url.pathname}: missing llms.txt discovery link`);
   assert(aiReferenceLinks.includes("/llms-full.txt"), `${url.pathname}: missing llms-full.txt discovery link`);
@@ -89,6 +100,16 @@ for (const url of urls) {
       assert(card.text().includes(product.price), "homepage: product price missing");
       assert.equal(card.find("img").first().attr("src"), cardImage(product.image), "homepage: product image does not match card");
     });
+    const priceTags = $(".price-amount");
+    assert.equal(priceTags.length, live.length, "homepage: price tags must match the live catalogue");
+    priceTags.each((index, element) => assert.equal($(element).text().trim(), live[index].price, "homepage: stale decorative price tag"));
+    $(".pdp").each((_, modal) => {
+      const name = $(modal).find(".pdp-name").first().text().trim();
+      const product = live.find(item => name === item.name || name.startsWith(`${item.name} `)) || live[0];
+      assert.equal($(modal).find(".pdp-price span").first().text().trim(), product.price, "homepage: stale product-preview price");
+    });
+    assert.equal($("section[data-screen-label='05 Reviews']").length, 0, "homepage: unverified template reviews must not be published");
+    assert(!/Paste a real customer review|Ordered the trench coat/i.test($.root().text()), "homepage: seeded testimonial copy must not be published");
   }
   if (url.pathname === "/blog" && settings) {
     const directory = $("[data-lc-journal-directory]");
@@ -163,6 +184,7 @@ for (const url of urls) {
     const schema = schemas.find(node => node["@type"] === "Product");
     assert.equal(schema.offers.price, String(product.price).replace(/[^\d.]/g, ""));
     assert.equal(schema.offers.priceCurrency, "PKR");
+    assert(/^https:\/\/schema\.org\/(InStock|OutOfStock|PreOrder|BackOrder)$/.test(schema.offers.availability || ""), `${url.pathname}: invalid offer availability`);
     const faq = schemas.find(node => node["@type"] === "FAQPage");
     if (faq) {
       const care = faq.mainEntity.find(question => /care for/i.test(question.name));

@@ -5,9 +5,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "node scripts/build-blog.js",
+    "build": "node scripts/build-homepage.js && node scripts/build-blog.js",
     "verify:seo": "node scripts/verify-seo.js",
     "verify:commerce": "node scripts/verify-commerce.js",
+    "verify:homepage-pricing": "node scripts/verify-homepage-pricing.js",
     "catalog:five-jackets": "node scripts/keep-five-jackets.js"
   },
   "engines": {
@@ -18,5 +19,19 @@
     "dotenv": "^17.4.2",
     "mongodb": "^7.6.0",
     "nodemailer": "^10.0.12"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "next": "^15.5.29",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    }
   }
 }

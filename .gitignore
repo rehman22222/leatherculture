@@ -3,3 +3,6 @@ node_modules/
 assets/uploads/
 
 dist/
+homepage-src/.next/
+homepage-src/out/
+homepage-src/tsconfig.tsbuildinfo

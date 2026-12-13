@@ -165,5 +165,5 @@ module.exports = {
 
 <h2>Choose a bag that works after the first meeting</h2>
 
-<p>A briefcase should make the working day easier, not make you organise around its limits. Measure your laptop, think about how you travel, and check the places that carry the load before you order. Explore the <a href="/shop">LeatherCulture shop</a> for the current collection, or <a href="/contact">contact the team</a> to ask about availability and product details.</p>`
+<p>A briefcase should make the working day easier, not make you organise around its limits. Measure your laptop, think about how you travel, and check the places that carry the load before you order. This is a general buying guide; briefcases are not currently listed in the LeatherCulture shop. <a href="/contact">Contact the team</a> to ask about availability.</p>`
 };

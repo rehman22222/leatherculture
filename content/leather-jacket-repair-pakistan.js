@@ -67,7 +67,7 @@ module.exports = {
 
 <h2 id="first">1. Stop the damage before you test or clean anything</h2>
 
-<p>If a zip is stuck, do not pull hard until teeth bend or fabric catches deeper in the slider. If a seam is opening, avoid wearing the jacket with a heavy bag strap over that shoulder. If the jacket is damp after rain, take it off the hanger only when necessary, reshape it gently and let it dry at room temperature. Direct heat from a hair dryer, radiator or sunlight can make a leather surface and its adhesives less forgiving.</p>
+<p>If a zip is stuck, do not pull hard until teeth bend or fabric catches deeper in the slider. If a seam is opening, avoid wearing the jacket with a heavy bag strap over that shoulder. If the jacket is damp, follow its material-specific care label or ask a qualified specialist for guidance. Direct heat from a hair dryer, radiator or sunlight can make a leather surface and its adhesives less forgiving.</p>
 
 <p>Take a few clear photos first: a full view, the damaged area from close up, the inside of the same area and the label or care instructions if they exist. These photos help a repairer quote more accurately, especially if you are messaging a specialist in another part of Pakistan. They also give you a record of the condition before anyone begins work.</p>
 
@@ -102,7 +102,7 @@ module.exports = {
 
 <h2 id="lining">4. Torn lining, pocket bags and loose seams are often the sensible repairs</h2>
 
-<p>Lining damage is one of the clearest repair cases. A sleeve lining can wear through at the cuff, a pocket bag can tear from keys or a phone, and a side seam can open when the jacket catches on something. These repairs are usually less risky than altering the outer shell because a specialist can work from inside the jacket and match a practical lining fabric.</p>
+<p>Lining damage is one of the clearest repair cases. A sleeve lining can wear through at the cuff, a pocket bag can tear from keys or a phone, and a side seam can open when the jacket catches on something. The risk and result depend on the damage, material and construction; ask an independent repair specialist for an assessment and a written estimate.</p>
 
 <p>Bring the jacket clean and dry. Explain whether you want the repair to be invisible from outside or whether you are comfortable with a visible but strong interior patch. For a pocket, ask whether the corner that holds the weight needs reinforcement, not just a closed tear.</p>
 
@@ -113,7 +113,7 @@ module.exports = {
 <p>A scuff is not a tear, and a tear is not a failing surface. Treating them as the same problem is how many jackets end up with the wrong cream, dye or adhesive.</p>
 
 <ul>
-<li><strong>Light scuffs:</strong> may improve with a product that is explicitly suitable for the jacket's finish. Test only in an inconspicuous area and follow the repairer's recommendation.</li>
+<li><strong>Light scuffs:</strong> may improve with a product that is explicitly suitable for the jacket's finish. Ask an independent specialist for finish-specific advice before applying any product.</li>
 <li><strong>Small punctures or tears:</strong> can sometimes be reinforced from behind, patched or stitched depending on location and material. A repair near an elbow, pocket or sleeve will need flexibility.</li>
 <li><strong>Large peeling or flaking areas:</strong> need an assessment before any treatment. Covering a widespread failing layer can make the jacket look temporarily darker without solving the underlying problem.</li>
 </ul>

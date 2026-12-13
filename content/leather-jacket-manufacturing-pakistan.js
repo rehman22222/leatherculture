@@ -61,7 +61,7 @@ module.exports = {
 
 <figure class="editorial-photo">
 <img src="/assets/images/leather-jacket-manufacturing-pakistan-assembly.png" alt="Craftsperson stitching dark brown leather jacket panels beside lining fabric and zipper components in a workshop" width="1456" height="1088" fetchpriority="high" decoding="async">
-<figcaption>Illustrative manufacturing scene: the assembly stage brings cut outer panels, lining and hardware together before final checks.</figcaption>
+<figcaption>Illustrative manufacturing scene: processes vary by maker, and this image does not establish how a particular LeatherCulture item was made.</figcaption>
 </figure>
 
 <h2 id="specification">1. Manufacturing starts with the specification, not the slogan</h2>

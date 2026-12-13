@@ -1,18 +1,18 @@
 "use strict";
 
-// Original editorial copy. Prices were checked against the store catalogue on 19 October 2026.
+// Original editorial copy. Prices were checked against the store catalogue on 12 December 2026.
 module.exports = {
   id: "leather-jacket-price-pakistan",
   slug: "leather-jacket-price-pakistan",
   title: "Leather jacket price in Pakistan: what to check before you buy",
   metaTitle: "Leather Jacket Price in Pakistan: Buying Guide | LeatherCulture",
-  metaDescription: "Compare LeatherCulture jackets at Rs 15,000 and learn which material, fit, lining and delivery details to check before buying a leather jacket in Pakistan.",
+  metaDescription: "Compare LeatherCulture jacket prices and learn which material, fit, lining and delivery details to check before buying in Pakistan.",
   keywords: "leather jacket price in Pakistan, original leather jacket price in Pakistan, black leather jacket price in Pakistan, leather jacket buying guide",
-  excerpt: "LeatherCulture's five current jacket designs are listed at Rs 15,000 each. Use this guide to compare the full delivered cost, check material details and choose a fit you can actually wear.",
+  excerpt: "Check each product page for current jacket prices. Use this guide to compare the full delivered cost, check material details and choose a fit you can actually wear.",
   category: "Buying guide",
   author: "LeatherCulture team",
   date: "2026-10-19",
-  dateModified: "2026-10-19",
+  dateModified: "2026-12-12",
   readTime: "7 min read",
   coverImage: "/assets/jackets/the-heritage-brown-collared-jacket-front.webp",
   coverAlt: "The Heritage brown collared jacket with a front zip and two side pockets",
@@ -21,7 +21,7 @@ module.exports = {
   status: "published",
   order: -1,
   sources: [
-    { title: "Current LeatherCulture jacket catalogue", url: "https://www.leatherculture.shop/shop", publisher: "LeatherCulture", note: "Prices and delivery settings checked on 19 October 2026; current product pages and checkout take precedence." },
+    { title: "Current LeatherCulture jacket catalogue", url: "https://www.leatherculture.shop/shop", publisher: "LeatherCulture", note: "Prices checked on 12 December 2026; current product pages and checkout take precedence." },
     { title: "ISO 15115:2019 — Leather vocabulary", url: "https://www.iso.org/standard/67424.html", publisher: "International Organization for Standardization", note: "Reference for the scope of leather terminology; no paid standard text has been reproduced." }
   ],
   body: `
@@ -30,15 +30,15 @@ module.exports = {
 <nav class="article-toc" aria-label="In this guide"><strong>In this guide</strong><ol><li><a href="#current-prices">Current LeatherCulture prices</a></li><li><a href="#price-differences">What to compare beyond price</a></li><li><a href="#material">Checking the material description</a></li><li><a href="#fit">Choosing a wearable fit</a></li><li><a href="#delivery">Delivery and exchange questions</a></li><li><a href="#checklist">A before-you-order checklist</a></li><li><a href="#questions">Common buying questions</a></li></ol></nav>
 
 <h2 id="current-prices">How much do LeatherCulture jackets cost?</h2>
-<p>As checked on <time datetime="2026-10-19">19 October 2026</time>, the five designs in the LeatherCulture catalogue are listed at <strong>Rs 15,000 each</strong>. This is a snapshot of our own collection, not a claim about the average price of every leather jacket sold in Pakistan. Check the linked product page for the current price, available size and stock before ordering.</p>
-<div class="table-scroll"><table><caption>LeatherCulture catalogue prices checked on 19 October 2026</caption><thead><tr><th scope="col">Jacket</th><th scope="col">Visible design details</th><th scope="col">Listed price</th></tr></thead><tbody>
-<tr><th scope="row"><a href="/shop/the-blade">The Blade Hooded Jacket</a></th><td>Black, with a hood and angular front panels</td><td>Rs 15,000</td></tr>
-<tr><th scope="row"><a href="/shop/the-heritage">The Heritage Collared Jacket</a></th><td>Brown, with a point collar and centre zip</td><td>Rs 15,000</td></tr>
-<tr><th scope="row"><a href="/shop/the-vibe">The Vibe Contrast Panel Jacket</a></th><td>Black with white shoulder and sleeve panels</td><td>Rs 15,000</td></tr>
-<tr><th scope="row"><a href="/shop/the-nomad">The Nomad Stand Collar Jacket</a></th><td>Olive, with a stand collar and sleeve pocket</td><td>Rs 15,000</td></tr>
-<tr><th scope="row"><a href="/shop/the-rune">The Rune Asymmetric Jacket</a></th><td>Black, with an asymmetric front closure</td><td>Rs 15,000</td></tr>
+<p>As checked on <time datetime="2026-12-12">12 December 2026</time>, the five designs in the LeatherCulture catalogue range from <strong>Rs 18,999 to Rs 19,999</strong>. This is a snapshot of our own collection, not a claim about the average price of every leather jacket sold in Pakistan. Check the linked product page for the current price, available size and stock before ordering.</p>
+<div class="table-scroll"><table><caption>LeatherCulture catalogue prices checked on 12 December 2026</caption><thead><tr><th scope="col">Jacket</th><th scope="col">Visible design details</th><th scope="col">Listed price</th></tr></thead><tbody>
+<tr><th scope="row"><a href="/shop/the-blade">The Blade Hooded Jacket</a></th><td>Black, with a hood and angular front panels</td><td>Rs 18,999</td></tr>
+<tr><th scope="row"><a href="/shop/the-heritage">The Heritage Collared Jacket</a></th><td>Brown, with a point collar and centre zip</td><td>Rs 18,999</td></tr>
+<tr><th scope="row"><a href="/shop/the-vibe">The Vibe Contrast Panel Jacket</a></th><td>Black with white shoulder and sleeve panels</td><td>Rs 19,999</td></tr>
+<tr><th scope="row"><a href="/shop/the-nomad">The Nomad Stand Collar Jacket</a></th><td>Olive, with a stand collar and sleeve pocket</td><td>Rs 18,999</td></tr>
+<tr><th scope="row"><a href="/shop/the-rune">The Rune Asymmetric Jacket</a></th><td>Black, with an asymmetric front closure</td><td>Rs 18,999</td></tr>
 </tbody></table></div>
-<p>With the same listed price across these designs, the useful decision is which shape works with your clothes and routine. A point collar gives you a different neckline from a hood; an asymmetric closure changes the front silhouette; contrasting panels draw more attention than a single colour. Look at the back and detail images as well as the front view.</p>
+<p>Beyond the listed price, consider which shape works with your clothes and routine. A point collar gives you a different neckline from a hood; an asymmetric closure changes the front silhouette; contrasting panels draw more attention than a single colour. Look at the back and detail images as well as the front view in the <a href="/collections/leather-jackets">leather jacket collection</a>.</p>
 
 <h2 id="price-differences">What should you compare beyond the price?</h2>
 <p>Do not assume that a higher price proves better construction, or that a discount explains what you are getting. Ask the seller to show the details that matter to you. A clear answer is more valuable than a long list of words such as premium, luxury or original.</p>
@@ -62,8 +62,8 @@ module.exports = {
 <p>When comparing a <strong>black leather jacket price in Pakistan</strong>, do not let colour make otherwise different styles seem equivalent. The Blade has a hood; The Rune has an asymmetric closure; The Vibe uses contrasting panels. Choose the shape and layering room first, then decide which colour works with the clothes you already own.</p>
 
 <h2 id="delivery">Work out the delivered cost and exchange terms</h2>
-<p>At the time of writing, LeatherCulture's checkout settings list a Rs 250 delivery charge and free delivery for qualifying orders from Rs 10,000. A single jacket at the listed Rs 15,000 price therefore meets that threshold. Cash on delivery is enabled. The checkout total is the final place to confirm the charge for your order.</p>
-<p>The published delivery estimate is 3–5 working days across Pakistan. If you need the jacket for a particular date, confirm the likely delivery timing before ordering. An estimate should help you plan; it should not be treated as a promised arrival date for every address.</p>
+<p>Check the checkout total for the current delivery charge, free-delivery threshold and cash-on-delivery option before placing an order. The checkout total is the final place to confirm the charge for your order.</p>
+<p>If you need the jacket for a particular date, confirm the current delivery estimate before ordering. An estimate should help you plan; it should not be treated as a promised arrival date for every address.</p>
 <p>Check the <a href="/terms#returns">returns and refund policy</a> before payment, especially when buying a size you have not tried. You can request a refund within 7 days of receiving your order if the product is undamaged. The customer arranges and pays for the return courier. Contact <a href="mailto:contact@leatherculture.shop">contact@leatherculture.shop</a> with your order details to arrange a return before sending an item back.</p>
 
 <h2 id="checklist">A short checklist before you order</h2>
@@ -71,12 +71,12 @@ module.exports = {
 <p>After purchase, follow the jacket's care instructions. If those are missing, request them before using a cleaning or conditioning product. Our <a href="/blog/leather-jacket-care-pakistan">leather jacket care guide for Pakistan</a> covers storage and handling questions, while the <a href="/blog/minimal-street-style">one-jacket wardrobe guide</a> offers outfit ideas.</p>
 
 <h2 id="questions">Common questions about jacket prices in Pakistan</h2>
-<h3>Is Rs 15,000 the price of every LeatherCulture jacket?</h3>
-<p>It is the listed price of the five current designs checked on 19 October 2026. Prices and availability may change, so use the individual product page and checkout for your order.</p>
+<h3>Is Rs 18,999 the price of every LeatherCulture jacket?</h3>
+<p>No. The five current designs ranged from Rs 18,999 to Rs 19,999 when checked on 12 December 2026. Prices and availability may change, so use the individual product page and checkout for your order.</p>
 <h3>Can I tell the material from the price?</h3>
 <p>No. Price alone cannot confirm the outer-shell material, animal species or grade. Check the written product information and ask the seller to clarify anything missing.</p>
 <h3>Is delivery included in a single-jacket order?</h3>
-<p>Under the settings checked for this guide, a Rs 15,000 jacket meets the Rs 10,000 free-delivery threshold. Confirm that the offer still applies in checkout before placing the order.</p>
+<p>Check the current delivery charge and any free-delivery threshold in checkout before placing the order. Delivery promotions can change independently of the jacket price.</p>
 <h3>Which design should I compare first?</h3>
 <p>Start with the neckline and closure you prefer: a hood, point collar, stand collar or asymmetric front. Then check measurements and layering room. You can compare the current photographs and prices in the <a href="/shop">LeatherCulture jacket collection</a>.</p>
 `

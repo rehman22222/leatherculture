@@ -1,0 +1,88 @@
+/* 01 Hero: values from the design hand-off. */
+.hero { position: relative; height: 460vh; }
+.hero-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f8f8f8; touch-action: pan-y; }
+
+.hero-big {
+  position: absolute; left: 0; top: 50%; margin-top: -9vw; white-space: nowrap; font-size: 18vw; line-height: 1;
+  letter-spacing: -0.04em; color: #000; opacity: 0; will-change: transform, opacity;
+}
+.hero-pave {
+  position: absolute; left: 0; width: calc(100% + 80px); bottom: 12vh; height: 2px;
+  background: repeating-linear-gradient(90deg, #000 0 40px, transparent 40px 80px); opacity: 0; will-change: transform, opacity;
+}
+.hero-shadow {
+  position: absolute; left: 0; top: 0; border-radius: 14px; box-shadow: 0 40px 60px -30px rgba(0, 0, 0, 0.45);
+  opacity: 0; transform-origin: 0 0; pointer-events: none; will-change: transform;
+}
+.hero-frame {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #1a1a1a;
+  transform-origin: 0 0; will-change: transform, clip-path;
+}
+.hero-frame img {
+  position: absolute; left: 50%; top: 50%; width: max(100vw, 100vh); height: max(100vw, 100vh);
+  object-fit: cover; transform: translate3d(-50%, -50%, 0); transform-origin: 50% 50%; opacity: 0;
+  transition: opacity 360ms cubic-bezier(.22,.8,.24,1);
+}
+.hero-frame img:first-child { opacity: 1; }
+.hero-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0.6));
+}
+
+.hero-copy {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 110px 20px 150px; color: #fff; text-align: center; pointer-events: none;
+}
+.hero-pill {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px;
+}
+.hero-pill span { background: #fff; color: #000; border-radius: 999px; padding: 2px 9px; }
+.hero h1 {
+  margin: 22px 0 0; max-width: 640px; font-weight: 400; font-size: clamp(42px, 5.6vw, 78px); line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.hero h1 span { display: inline-block; will-change: transform, opacity; }
+.hero-sub {
+  margin: 22px 0 0; font-size: clamp(16px, 1.4vw, 19px); color: rgba(255, 255, 255, 0.88); max-width: 540px; text-wrap: pretty;
+}
+.hero-ctas { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
+.hero-ctas button,
+.hero-ctas a {
+  display: flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; font-size: 16px;
+}
+.hero-ctas button { border: none; background: #fff; color: #000; cursor: pointer; }
+.hero-ctas a { background: rgba(255, 255, 255, 0.18); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+.hero-thumbs {
+  position: absolute; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; align-items: flex-end;
+  gap: 6px; padding: 0 12px; will-change: transform, opacity;
+}
+.hero-thumb {
+  position: relative; flex: 0 1 auto; width: 70px; height: 56px; border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 2px; overflow: hidden; background: #222; padding: 0; color: inherit; font: inherit; cursor: pointer;
+}
+.hero-thumb.is-active { width: 110px; height: 82px; }
+.hero-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-thumb span {
+  position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; font-size: 12px; opacity: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.hero-thumb.is-active span { opacity: 1; }
+
+.hero-cap { position: absolute; opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.hero-cap-a { left: max(20px, calc(50% - 560px)); bottom: 9vh; }
+.hero-cap-b { right: max(20px, calc(50% - 560px)); top: 16vh; text-align: right; }
+.hero-cap-title { margin-top: 12px; font-size: clamp(34px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.03em; }
+.hero-cap-c {
+  inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;
+}
+.hero-cap-c h2 {
+  margin: 16px 0 0; font-weight: 400; font-size: clamp(38px, 5vw, 72px); line-height: 1.05; letter-spacing: -0.03em; max-width: 760px;
+}
+.hero-cap-c div:last-child { margin-top: 18px; font-size: 15px; color: #666; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1 span, .hero-thumbs, .hero-cap { will-change: auto; }
+  .hero-frame img { transition: none; }
+}

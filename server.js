@@ -1,4 +1,5 @@
 require("dotenv").config({ quiet: true });
+require('./lib/deployment-guard').assertDeploymentSafety(process.env, 'backend');
 
 const http = require("http");
 const fs = require("fs");
@@ -7,6 +8,9 @@ const crypto = require("crypto");
 const { MongoClient } = require("mongodb");
 const { createMailer } = require("./lib/mailer");
 const { renderBlogPost } = require("./lib/blog-renderer");
+const { resolvePublishedArticle, resolvePublishedArticles } = require("./lib/published-blog-content");
+const { clarifyPublicStoreClaims } = require("./lib/public-store-claims");
+const staticBlogOverrides = require("./content/static-blog-overrides");
 const { renderPolicyPage, policyPaths } = require("./lib/policy-pages");
 const { CATEGORY_CATALOG, normalizeStoreCategories, categoryIsIndexable } = require("./lib/category-catalog");
 const { renderCategoryPage } = require("./lib/category-renderer");
@@ -18,17 +22,20 @@ const { URL } = require("url");
 const zlib = require("zlib");
 
 const root = __dirname;
+const staging = process.env.LC_ENV === 'staging';
+const stagingConfig = staging ? require('./lib/staging-backend-safety').loadStagingBackendConfig() : null;
+const adminCookieName = staging ? 'lc_staging_admin_session' : 'lc_admin_session';
 const uploadDir = path.join(root, "assets", "uploads");
 const port = Number(process.env.PORT || 8000);
 const isProduction = Boolean(process.env.RENDER) || process.env.NODE_ENV === "production";
 // The development fallback is published in the README, so it is never accepted in production.
-const adminPassword = process.env.ADMIN_PASSWORD || (isProduction ? "" : "leatherculture123");
+const adminPassword = staging ? stagingConfig.adminPassword : (process.env.ADMIN_PASSWORD || (isProduction ? "" : "leatherculture123"));
 if (!adminPassword) console.error("ADMIN_PASSWORD is not set: admin login is disabled.");
 const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
-const mongoUri = cleanEnv(process.env.MONGODB_URI);
-const mongoDbName = cleanEnv(process.env.MONGODB_DB_NAME) || "Leater-store";
+const mongoUri = cleanEnv(staging ? stagingConfig.mongoUri : process.env.MONGODB_URI);
+const mongoDbName = staging ? stagingConfig.mongoDbName : (cleanEnv(process.env.MONGODB_DB_NAME) || "Leater-store");
 const allowedOrigins = new Set(
-  [
+  (staging ? [stagingConfig.siteOrigin] : [
     // the storefront's own domains are always allowed; CORS_ORIGINS adds more (e.g. preview deployments)
     "https://leatherculture.shop",
     "https://www.leatherculture.shop",
@@ -38,7 +45,7 @@ const allowedOrigins = new Set(
     "http://127.0.0.1:8000",
     "http://127.0.0.1:8001",
     ...String(process.env.CORS_ORIGINS || "").split(",")
-  ]
+  ])
     .map((origin) => origin.trim())
     .filter(Boolean)
 );
@@ -1547,7 +1554,7 @@ function parseCookies(req) {
 
 // sessions maps a token to its expiry time
 function isAdmin(req) {
-  const token = parseCookies(req).lc_admin_session;
+  const token = parseCookies(req)[adminCookieName];
   const expiresAt = token && sessions.get(token);
   if (!expiresAt) return false;
   if (expiresAt > Date.now()) return true;
@@ -1610,12 +1617,12 @@ function trustedOrigin(req) {
 
 function setSessionCookie(res, token) {
   const attributes = crossSiteCookies ? "HttpOnly; Secure; SameSite=None; Path=/; Max-Age=28800" : "HttpOnly; SameSite=Lax; Path=/; Max-Age=28800";
-  res.setHeader("set-cookie", `lc_admin_session=${encodeURIComponent(token)}; ${attributes}`);
+  res.setHeader("set-cookie", `${adminCookieName}=${encodeURIComponent(token)}; ${attributes}`);
 }
 
 function clearSessionCookie(res) {
   const attributes = crossSiteCookies ? "HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0" : "HttpOnly; SameSite=Lax; Path=/; Max-Age=0";
-  res.setHeader("set-cookie", `lc_admin_session=; ${attributes}`);
+  res.setHeader("set-cookie", `${adminCookieName}=; ${attributes}`);
 }
 
 function jsonWithCookie(res, status, payload) {
@@ -1683,7 +1690,7 @@ function canonicalUrl(pathname) {
 
 // Render also serves this app on *.onrender.com. Pages there would compete with the real storefront in
 // search, so page requests on any other hostname are sent to the public site with a permanent redirect.
-const redirectForeignHosts = Boolean(process.env.RENDER) || process.env.REDIRECT_TO_PUBLIC_SITE === "true";
+const redirectForeignHosts = !staging && (Boolean(process.env.RENDER) || process.env.REDIRECT_TO_PUBLIC_SITE === "true");
 function isForeignHost(req) {
   const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").toLowerCase().split(":")[0];
   const publicHost = new URL(canonicalSite()).hostname.toLowerCase();
@@ -1935,7 +1942,7 @@ async function createOrder(body, account = null) {
 /* ---------- transactional email ---------- */
 
 function publicSiteUrl() {
-  return String(process.env.PUBLIC_SITE_URL || "https://www.leatherculture.shop").replace(/\/$/, "");
+  return String(staging ? stagingConfig.siteOrigin : (process.env.PUBLIC_SITE_URL || "https://www.leatherculture.shop")).replace(/\/$/, "");
 }
 
 // getters, because the collections only exist once the Mongo connection is up
@@ -2064,6 +2071,16 @@ function safeFileFor(urlPath) {
 
 async function requestHandler(req, res) {
   try {
+    if (staging) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      res.setHeader('Cache-Control', 'no-store');
+      if (!require('./lib/staging-backend-safety').authorizedStagingRequest(req.headers.authorization, stagingConfig)) {
+        res.setHeader('WWW-Authenticate', 'Basic realm="Staging"');
+        res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('Staging authentication required.');
+        return;
+      }
+    }
     setCorsHeaders(req, res);
     if (req.method === "OPTIONS") {
       res.writeHead(204);
@@ -2094,6 +2111,7 @@ async function requestHandler(req, res) {
     if (url.pathname === "/health" && req.method === "GET") {
       return writeJson(res, 200, {
         ok: true,
+        ...(staging ? { environment: 'staging' } : {}),
         database: dbError ? "error" : collections.settings ? "connected" : "connecting",
         message: dbError ? dbError.message : "Service is running"
       });
@@ -2101,7 +2119,19 @@ async function requestHandler(req, res) {
 
     if (url.pathname === "/api/storefront/settings" && req.method === "GET") {
       await ensureDbReady();
-      return writeJson(res, 200, await readSettings());
+      const settings = await readSettings();
+      // Admin must receive the unmodified records for safe whole-settings edits.
+      if (isAdmin(req)) return writeJson(res, 200, settings);
+      const result = clarifyPublicStoreClaims(settings);
+      const candidates = new Set([...(settings.blogPosts || []).filter(item => item.status === "published").map(item => item.slug), ...staticBlogOverrides]);
+      const conflicts = [];
+      result.blogPosts = [];
+      for (const slug of candidates) {
+        try { const post = resolvePublishedArticle(settings.blogPosts || [], slug); if (post) result.blogPosts.push(post); }
+        catch (error) { conflicts.push(slug); console.error(`Public blog ${slug} excluded due to conflict: ${error.message}`); }
+      }
+      if (conflicts.length) res.setHeader("x-lc-blog-conflicts", conflicts.join(","));
+      return writeJson(res, 200, result);
     }
 
     if (url.pathname === "/robots.txt" && req.method === "GET") {
@@ -2151,14 +2181,29 @@ async function requestHandler(req, res) {
 
     if (url.pathname === "/api/storefront/blogs" && req.method === "GET") {
       await ensureDbReady();
-      return writeJson(res, 200, await publicRecords("blogs", { status: "published" }));
+      return writeJson(res, 200, resolvePublishedArticles(await publicRecords("blogs", { status: "published" })));
     }
 
     if (url.pathname.startsWith("/blog/") && req.method === "GET") {
       await ensureDbReady();
       const slug = url.pathname.split("/").filter(Boolean)[1];
       const settings = await readSettings();
-      const post = (settings.blogPosts || []).find((item) => item.slug === slug && item.status === "published");
+      const sourcePosts = settings.blogPosts || [];
+      // An unrelated article's CMS conflict must not take this article offline.
+      // The requested article still fails closed on its own conflict.
+      const post = resolvePublishedArticle(sourcePosts, slug);
+      if (post) {
+        const candidates = new Set([...sourcePosts.filter(item => item.status === "published").map(item => item.slug), ...staticBlogOverrides]);
+        settings.blogPosts = [];
+        for (const candidate of candidates) {
+          try {
+            const item = candidate === slug ? post : resolvePublishedArticle(sourcePosts, candidate);
+            if (item) settings.blogPosts.push(item);
+          } catch (error) {
+            console.error(`Blog article ${candidate} excluded from related content: ${error.message}`);
+          }
+        }
+      }
       if (post) {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "referrer-policy": "strict-origin-when-cross-origin" });
         res.end(renderBlogPost(post, settings, req));
@@ -2218,7 +2263,7 @@ async function requestHandler(req, res) {
 
     if (url.pathname === "/api/admin/logout" && req.method === "POST") {
       await ensureDbReady();
-      const token = parseCookies(req).lc_admin_session;
+      const token = parseCookies(req)[adminCookieName];
       if (token) sessions.delete(token);
       clearSessionCookie(res);
       return jsonWithCookie(res, 200, { ok: true });

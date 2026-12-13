@@ -55,7 +55,7 @@ module.exports = {
 
 <figure class="editorial-photo">
 <img src="/assets/images/burgundy-leather-jacket-karachi-style-guide.png" alt="Burgundy jacket laid flat on a round cafe table beside a takeaway coffee" width="1122" height="1402" fetchpriority="high" decoding="async">
-<figcaption>Use colour as a styling choice, then confirm the actual product material and measurements before you order.</figcaption>
+<figcaption>Illustrative styling example; image provenance is not established. Confirm the actual product material and measurements before you order.</figcaption>
 </figure>
 
 <h2 id="why-burgundy">1. Why burgundy works in a Karachi wardrobe</h2>
@@ -174,5 +174,5 @@ module.exports = {
 
 <h2>Choose colour with confidence, then confirm the details</h2>
 
-<p>A burgundy jacket can be an easy signature piece when it works with the clothes you already own. Use colour to narrow your choices, then make the buying decision with clear material information, measurements, care guidance and order terms. Visit the <a href="/shop">LeatherCulture collection</a> when you are ready to compare current options.</p>`
+<p>A burgundy jacket can be an easy signature piece when it works with the clothes you already own. Use colour to narrow your choices, then make the buying decision with clear material information, measurements, care guidance and order terms. These looks are general styling examples; a burgundy jacket is not currently listed in the LeatherCulture catalogue. Check the <a href="/shop">current collection</a> for available colours and ask about the exact material and measurements.</p>`
 };

@@ -145,7 +145,7 @@ module.exports = {
 <li><strong>Leather accessories:</strong> look at the buckle, rivets, stitching, edges and the exact usable length. For a wallet, check the notes, cards and coins you carry rather than assuming every compartment will suit you.</li>
 </ul>
 
-<p>LeatherCulture currently offers a <a href="/collections/leather-jackets">leather-jacket collection</a>. Its category pages also show the wider direction of the store, including <a href="/collections/leather-bags">leather bags</a>, <a href="/collections/leather-shoes">leather shoes</a> and <a href="/collections/leather-accessories">leather accessories</a> as those ranges become available. Always rely on the exact live product page for the product's current material, price, size and stock information.</p>
+<p>LeatherCulture offers a <a href="/collections/leather-jackets">jacket collection</a>. Bags, shoes and accessories are not currently listed as available products; <a href="/contact">ask the team</a> about future availability. Always check the exact live product page and ask about any missing material, price, size or stock information.</p>
 
 <h2 id="pakistan">A practical checklist for buyers in Pakistan</h2>
 

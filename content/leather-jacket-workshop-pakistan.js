@@ -42,7 +42,7 @@ module.exports = {
       note: "Used for general storage and humidity guidance. Follow the care advice for the exact item you buy."
     }
   ],
-  body: `<p>Searches for <strong>original leather jacket Pakistan</strong> often lead to the same reassuring image: a cutting table, a sewing machine, rolls of hide and someone carefully placing a jacket pattern. That image can tell you that real work is happening. It cannot, on its own, tell you the <strong>pure leather type</strong>, the thickness, the finish, the size you will receive or whether the seller will help if the jacket arrives wrong.</p>
+  body: `<p>Searches for <strong>original leather jacket Pakistan</strong> often lead to the same reassuring image: a cutting table, a sewing machine, rolls of hide and someone carefully placing a jacket pattern. An illustration or unverified photo cannot establish the workshop, seller or actual production of an item. It cannot, on its own, tell you the <strong>pure leather type</strong>, the thickness, the finish, the size you will receive or whether the seller will help if the jacket arrives wrong.</p>
 
 <p>The useful way to read a workshop photo is as one piece of evidence. Combine it with the material description, close-up product photos, measurements and written delivery terms. This guide is for Pakistani shoppers comparing a jacket online, visiting a maker, or asking a seller on WhatsApp. It gives you seven questions that turn “original leather” from a claim into a buying conversation.</p>
 
@@ -151,7 +151,7 @@ module.exports = {
 <h2 id="faq">Frequently asked questions</h2>
 
 <h3>Is a workshop photo proof that a jacket is original leather?</h3>
-<p>No. It can be useful evidence that a maker works with leather and patterns, but it does not identify the outer material, layer, finish or the exact jacket being sold. Ask for those details in writing and compare them with current product photos.</p>
+<p>No. An unverified image is illustrative context and does not identify the outer material, layer, finish or the exact jacket being sold. Ask for those details in writing and compare them with current product photos.</p>
 
 <h3>What pure leather type should I ask for in Pakistan?</h3>
 <p>Ask which animal or source, layer/construction and finish are used for the exact item. The best choice depends on how you will wear the jacket, its weight, softness, finish and care needs—not on one broad label.</p>

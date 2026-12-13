@@ -136,11 +136,11 @@ module.exports = {
 
 <p>Then choose the silhouette for your routine. A collared or stand-collar jacket is easier to take to dinner or an office Friday; a hooded design leans casual; a short clean-lined jacket can work with a plain kurta shalwar for informal winter events. Our <a href="/blog/leather-jacket-shalwar-kameez-pakistan">shalwar kameez style guide</a> explains the proportions, colours and footwear for that combination.</p>
 
-<p>Finally, use the live <a href="/collections/leather-jackets">LeatherCulture leather-jacket collection</a> or <a href="/shop">shop page</a> for current price, availability, options and material information. A guide can help you form the questions; the current product page is the authority for a particular item.</p>
+<p>Finally, use the live <a href="/collections/leather-jackets">LeatherCulture leather-jacket collection</a> or <a href="/shop">shop page</a> for current prices and availability. Ask the team to confirm any missing shell material, garment measurements or applicable return terms before ordering.</p>
 
 <h2 id="care">Leather care in Pakistan: keep the routine simple</h2>
 
-<p>Pakistan's hot summers, dust, humidity in some cities and sudden rain in the cooler season mean storage matters. Keep a leather item dry and breathable, away from direct sunlight, heaters and long periods sealed in plastic. If a jacket gets damp, blot gently and let it air-dry gradually; forcing it dry beside a heater can cause problems.</p>
+<p>Pakistan's hot summers, dust, humidity in some cities and sudden rain in the cooler season mean storage matters. Keep a leather item dry and breathable, away from direct sunlight, heaters and long periods sealed in plastic. If a jacket gets damp, follow its care label or ask the seller or a qualified specialist for finish-specific guidance.</p>
 
 <p>Do not use aggressive home tests or cleaners to prove a material claim after you have bought the item. They can damage the surface and make an exchange more difficult. Follow the care direction for that specific product, and ask a suitable specialist before treating a difficult stain, broken zip or torn lining. The <a href="/blog/leather-jacket-repair-pakistan">leather-jacket repair guide</a> separates realistic repairs from problems that need a professional opinion.</p>
 
