@@ -57,8 +57,8 @@ export const Rail = forwardRef<HTMLElement, Props>(function Rail({ prices, activ
         <div data-m="railHead" className="rail-head">
           <div className="wrap row-end">
             <div>
-              <div className="chip chip-grey"><span className="chip-icon">♛</span>Best sellers</div>
-              <h2 className="rail-title">Our best selling leather jackets and wear</h2>
+              <div className="chip chip-grey"><span className="chip-icon">♛</span>Our collection</div>
+              <h2 className="rail-title">Our leather jackets and wear</h2>
             </div>
             <a href={`${SITE}/shop`} className="pill pill-dark">Shop leather jackets</a>
           </div>

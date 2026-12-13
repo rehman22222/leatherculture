@@ -793,6 +793,17 @@
 
     setHeroGalleryImages(heroImages);
     setCommunityProductImages();
+    if (location.pathname.replace(/\/$/, "") === "/about") {
+      const ids = ["pEBq80I4IeHuPWY6F4zlaCYPo", "gXeXEdJCGwcyaYKiWNSbF2Wf5Yg", "nvGX8w2EmNhLJbIVjLMsGKTV4I", "k4gwIeU3rPPXIyxSMgWszrewfy8", "xjBP37MgaLIT2MdXe0Kl896XmbM", "V6kvRnK4tvwVKtnM3SDW7g4T9I", "8Y1Vd6ysDPyE3ONSfgw125SCPw", "qL5xOqMFC6yF35qSRHaAWJGZQKU", "G8RDO1PQndTWIrwwR6NkSGjho"];
+      const products = (settings.products || []).filter((product) => product.enabled !== false);
+      document.querySelectorAll("img").forEach((img) => {
+        const index = ids.indexOf(assetId(img.getAttribute("src") || "")), item = products[index % products.length];
+        if (index < 0 || !item?.image) return;
+        img.setAttribute("src", mediaUrl(cardImage(item.image)));
+        img.setAttribute("alt", item.alt || item.name || "Jacket");
+        img.removeAttribute("srcset");
+      });
+    }
 
     const mediaItems = [
       ...heroImages.map((item) => ({ image: item.image, alt: item.alt || item.label })),
@@ -1412,6 +1423,22 @@
 
   function applySettings() {
     if (!settings) return;
+    if (location.pathname.replace(/\/$/, "") === "/about" && settings.content?.values) {
+      const aboutCopy = {
+        "553ddfe257": ["We make leather and modern wear that is cut to last, priced fairly and designed for everyday life in Pakistan.", "Explore jacket styles, compare available sizes and contact our team for details before ordering."],
+        "c45bc9e4f1": ["Trusted by customers across Pakistan", "Here to help across Pakistan"],
+        "5f3940e0d1": ["100%", "Our"],
+        "79e77f001d": ["Genuine leather", "Jacket collection"],
+        "2f2a93e35c": ["Hand", "Explore"],
+        "c2af71c447": ["Cut and finished", "Product details"],
+        "fd7f9240e2": ["Easy", "Returns"],
+        "ea9889f0eb": ["Returns and exchanges", "Check our policy"],
+        "c63bff7931": ["Follow LeatherCulture on social media for new drops, styling ideas and real looks from customers across Pakistan.", "Follow LeatherCulture for new collections and styling ideas in Pakistan."]
+      };
+      for (const [key, [oldText, replacement]] of Object.entries(aboutCopy)) {
+        if (settings.content.values[key] === oldText) settings.content.values[key] = replacement;
+      }
+    }
     const claimCopy = {
       c6f683ca7a: ['Genuine leather jackets, heavyweight hoodies, shirts and trousers built for daily wear and made to last for years.', 'Explore current jacket designs and ask our team about the material and construction of each item.'],
       d1fe76475f: ['Explore genuine leather jackets, coats, hoodies, shirts and trousers, crafted with care and delivered nationwide.', 'Explore current jacket designs, compare prices and ask our team about materials before ordering.'],

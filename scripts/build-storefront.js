@@ -293,6 +293,24 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
       if (value) replacements.set(normalize(item.original), value);
     }
   }
+  if (pathname === "/about") {
+    // Replace only the known template-era values; later owner edits remain authoritative.
+    const aboutCopy = {
+      "553ddfe257": ["We make leather and modern wear that is cut to last, priced fairly and designed for everyday life in Pakistan.", "Explore jacket styles, compare available sizes and contact our team for details before ordering."],
+      "c45bc9e4f1": ["Trusted by customers across Pakistan", "Here to help across Pakistan"],
+      "5f3940e0d1": ["100%", "Our"],
+      "79e77f001d": ["Genuine leather", "Jacket collection"],
+      "2f2a93e35c": ["Hand", "Explore"],
+      "c2af71c447": ["Cut and finished", "Product details"],
+      "fd7f9240e2": ["Easy", "Returns"],
+      "ea9889f0eb": ["Returns and exchanges", "Check our policy"],
+      "c63bff7931": ["Follow LeatherCulture on social media for new drops, styling ideas and real looks from customers across Pakistan.", "Follow LeatherCulture for new collections and styling ideas in Pakistan."]
+    };
+    for (const group of settings.content?.groups || []) for (const item of group.items || []) {
+      const pair = aboutCopy[item.key];
+      if (pair && settings.content?.values?.[item.key] === pair[0]) replacements.set(normalize(item.original), pair[1]);
+    }
+  }
   replacements.set("+001 234 567 890", phone || "Email our team");
   replacements.set("England, London", settings.footer?.address || "Pakistan");
   replacements.set("London, England", settings.footer?.address || "Pakistan");
@@ -354,6 +372,14 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   // Resolve demo catalogue slots before rewriting retired links. Keep one assignment per
   // template slug so desktop/mobile copies show the same live product without hydration.
   const liveProducts = (settings.products || []).filter(item => item.enabled !== false);
+  if (pathname === "/about") {
+    const imageIds = ["pEBq80I4IeHuPWY6F4zlaCYPo", "gXeXEdJCGwcyaYKiWNSbF2Wf5Yg", "nvGX8w2EmNhLJbIVjLMsGKTV4I", "k4gwIeU3rPPXIyxSMgWszrewfy8", "xjBP37MgaLIT2MdXe0Kl896XmbM", "V6kvRnK4tvwVKtnM3SDW7g4T9I", "8Y1Vd6ysDPyE3ONSfgw125SCPw", "qL5xOqMFC6yF35qSRHaAWJGZQKU", "G8RDO1PQndTWIrwwR6NkSGjho"];
+    $("img").each((_, element) => {
+      const img = $(element), index = imageIds.indexOf(assetId(img.attr("src"))), item = liveProducts[index % liveProducts.length];
+      if (index < 0 || !item?.image) return;
+      img.attr("src", cardImage(item.image)).attr("alt", item.alt || item.name).removeAttr("srcset");
+    });
+  }
   // The motion-template homepage has decorative price tags outside its product-card links.
   // Keep those tags and its short catalogue caption connected to the same live product
   // records as the shop, checkout and Product schema rather than a retired hard-coded price.

@@ -4,8 +4,8 @@ import { SITE } from "@/lib/data";
 
 const SITE_URL = SITE;
 const DESCRIPTION =
-  "Shop the best new leather jackets and coats, made in Pakistan. Genuine premium quality, fresh seasonal fits and secure cash on delivery nationwide.";
-const TITLE = "Premium Leather Jackets in Pakistan | Shop the New Drop";
+  "Shop LeatherCulture leather jackets online in Pakistan. Compare current prices in Pakistani rupees, available sizes and cash-on-delivery ordering nationwide.";
+const TITLE = "Leather Jackets in Pakistan | LeatherCulture";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
