@@ -102,7 +102,13 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   }, [cart]);
 
   const add = useCallback(async (p: Product) => {
-    const current = (await refreshPrices())?.[p.slug];
+    const refreshed = await refreshPrices();
+    // A preview switch can supersede the refresh while this add is in flight.
+    // Re-fetch instead of silently dropping the customer's add action.
+    let current = refreshed?.[p.slug];
+    if (!refreshed) {
+      try { current = (await fetchCataloguePrices())[p.slug]; } catch { return; }
+    }
     if (!current) return;
     sim.cartT0 = performance.now();
     setCart((lines) => {

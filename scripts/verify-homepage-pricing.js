@@ -32,12 +32,14 @@ async function main() {
     assert(card.length && card.text().includes(actual[slug]), `shop listing ${slug} must match the live catalogue`);
   }
   let fixture = structuredClone(live);
+  let fixtureDelayMs = 0;
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/api/orders') return res.writeHead(403).end('Orders disabled in regression test');
     if (url.pathname === '/api/storefront/settings') {
-      res.writeHead(fixture ? 200 : 503, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify(fixture || { message: 'Catalogue unavailable' }));
+      const status = fixture ? 200 : 503;
+      const body = JSON.stringify(fixture || { message: 'Catalogue unavailable' });
+      return setTimeout(() => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(body); }, fixtureDelayMs);
     }
     // Baseline is the preserved, pre-fix homepage export. Its chunks still exist in dist.
     let file = url.pathname === '/baseline' ? path.join(root, 'index.html') : path.resolve(dist, '.' + decodeURIComponent(url.pathname));
@@ -152,6 +154,18 @@ async function main() {
       await waitFor("document.querySelector('.pdp-price span')?.textContent === 'Rs 23,456'", 'changed preview price');
       check(await evaluate("document.querySelector('.pdp-price span').textContent"), 'Rs 23,456');
       fixture = structuredClone(live);
+      // Switching products while a fresh add-to-cart price request is still pending
+      // must not discard the original add. Delay only the isolated fixture API.
+      await evaluate("localStorage.removeItem('lc_cart_v1')");
+      await go('/'); await waitFor(`document.querySelector('.rail-price')?.textContent === ${JSON.stringify(actual['the-blade'])}`, 'race test catalogue');
+      await evaluate(`[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='View jacket').click()`);
+      await waitFor(`document.querySelector('.pdp.is-open .pdp-price span')?.textContent === ${JSON.stringify(actual['the-blade'])}`, 'race test preview');
+      fixtureDelayMs = 1500;
+      await evaluate("document.querySelector('.pdp-buy button').click()");
+      await sleep(200);
+      await evaluate("document.querySelectorAll('.pdp-nav button')[1].click()");
+      await waitFor(`JSON.parse(localStorage.getItem('lc_cart_v1')||'[]').some(x=>x.slug==='the-blade' && x.price===${JSON.stringify(actual['the-blade'])})`, 'add survives product switch while catalogue is slow');
+      fixtureDelayMs = 0;
       await go('/shop'); await sleep(1800);
       const shopText = await evaluate('document.body.innerText');
       assert(!shopText.includes('Explore genuine leather jackets, coats, hoodies, shirts and trousers, crafted with care and delivered nationwide.'), 'unverified shop claim must not return after hydration');
