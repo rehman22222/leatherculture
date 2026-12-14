@@ -218,9 +218,9 @@
   // Phones, Save-Data and 2G/3G visitors get the 720 px encode; everyone else the 1080 px one.
   const videoReplacements = {
     "tZkQWQqHkaDjOS2aRu06UvSAiY.mp4": {
-      src: "/assets/video/leatherculture-hanging-reel.mp4",
-      lightSrc: "/assets/video/leatherculture-hanging-reel-720.mp4",
-      poster: "/assets/video/leatherculture-hanging-reel-poster.webp"
+      src: "/assets/hanging-reel-web-current.mp4",
+      lightSrc: "/assets/hanging-reel-720-current.mp4",
+      poster: "/assets/hanging-reel-poster-current.webp"
     }
   };
   function videoReplacement(src) {

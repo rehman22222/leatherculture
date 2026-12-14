@@ -77,7 +77,7 @@ export const PRODUCTS: Product[] = [
 });
 
 /* ---------- brand story video (the owner's hanging reel) ---------- */
-export const REEL = { src: "/assets/hanging-reel-web.mp4", light: "/assets/hanging-reel-720.mp4", poster: "/assets/hanging-reel-poster.webp" };
+export const REEL = { src: "/assets/hanging-reel-web-current.mp4", light: "/assets/hanging-reel-720-current.mp4", poster: "/assets/hanging-reel-poster-current.webp" };
 
 /* ---------- categories ---------- */
 export const CATEGORIES = [

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
-import { CART_KEY, PRODUCTS, SITE, type Product } from "@/lib/data";
+import { CART_KEY, PRODUCTS, REEL, SITE, type Product } from "@/lib/data";
 import { fetchCataloguePrices, type CataloguePrices } from "@/lib/catalogue";
 import { Engine } from "@/lib/engine";
 import { ease, lerp, wrap } from "@/lib/math";
@@ -469,7 +469,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       video.play().catch(() => { /* iOS will retry on canplay or the next intersection */ });
     };
     if (video && mobileVideo) {
-      video.src = "/assets/hanging-reel-720.mp4";
+      video.src = REEL.light;
       video.load();
     }
     const retryVideo = () => playVideo();
