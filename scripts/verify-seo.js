@@ -5,6 +5,7 @@ const cheerio = require("cheerio");
 const { materialize, publicPhone } = require("./build-storefront");
 const { legalLinks, profileUrl, cardImage } = require("../lib/seo");
 const { CATEGORY_CATALOG, categoryIsIndexable } = require("../lib/category-catalog");
+const { expectedSeo } = require("../lib/search-console-seo");
 const typesOf = node => [].concat(node["@type"] || []);
 
 const output = require('../lib/development-output').storefrontOutput();
@@ -55,6 +56,16 @@ for (const url of urls) {
   const description = ($("head meta[name='description']").attr("content") || "").trim();
   assert(title, `${url.pathname}: missing title`);
   assert(description, `${url.pathname}: missing description`);
+  const searchSnippet = expectedSeo(url.pathname);
+  if (searchSnippet) {
+    assert.equal(title, searchSnippet.metaTitle, `${url.pathname}: search title mismatch`);
+    assert.equal(description, searchSnippet.metaDescription, `${url.pathname}: search description mismatch`);
+    assert.equal($("meta[property='og:title']").attr("content"), title, `${url.pathname}: social title mismatch`);
+    assert.equal($("meta[property='og:description']").attr("content"), description, `${url.pathname}: social description mismatch`);
+    if ($("#lc-build-settings").length && (url.pathname === "/shop" || url.pathname.startsWith("/shop/"))) {
+      assert($("head title[data-lc-static-seo]").length, `${url.pathname}: generated metadata must survive client refresh`);
+    }
+  }
   assert(!seenTitles.has(title.toLowerCase()), `${url.pathname}: duplicate title with ${seenTitles.get(title.toLowerCase())}`);
   assert(!seenDescriptions.has(description.toLowerCase()), `${url.pathname}: duplicate description with ${seenDescriptions.get(description.toLowerCase())}`);
   seenTitles.set(title.toLowerCase(), url.pathname);
