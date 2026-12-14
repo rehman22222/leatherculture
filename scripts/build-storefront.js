@@ -14,6 +14,7 @@ const { socialWidget } = require("../lib/social-links");
 const { siteFooterParts } = require("../lib/site-footer");
 const { prepareStorefrontOutput } = require("../lib/development-output");
 const { renderBlogPost } = require("../lib/blog-renderer");
+const { pageSearchMetadata, applySearchConsoleMetadata } = require("../lib/search-console-seo");
 
 const root = path.resolve(__dirname, "..");
 const BLANK_IMAGE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
@@ -25,16 +26,6 @@ const get = (object, key) => key.split(".").reduce((value, part) => value?.[part
 const escape = value => String(value || "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const publicPhone = value => /234\s*567|123456789|3XX|XXXXX/i.test(value || "") ? "" : String(value || "").trim();
 const fallbackPolicy = "Contact contact@leatherculture.shop for the current returns and exchange policy before ordering.";
-
-function localizePakistaniPageMetadata(settings) {
-  if (!Array.isArray(settings?.pages)) return;
-  settings.pages = settings.pages.map(page => page?.path === "/blog" ? {
-    ...page,
-    metaTitle: "Leather Buying Guides for Pakistan | LeatherCulture Journal",
-    metaDescription: "Read practical Pakistan-focused guides on leather jackets, original leather, sizing, prices, care and ordering online from LeatherCulture.",
-    keywords: "leather buying guide Pakistan, original leather Pakistan, leather jacket care Pakistan, leather jacket price Pakistan, leather jacket size guide"
-  } : page);
-}
 
 // Product pages are generated only for enabled products. Old Framer content and older journal
 // articles can retain a product URL after an item is retired; send those visitors to the live shop.
@@ -237,18 +228,15 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
     metaTitle: "Leather Jackets in Pakistan | LeatherCulture",
     metaDescription: "Shop LeatherCulture leather jackets online in Pakistan. Compare current prices in Pakistani rupees, available sizes and cash-on-delivery ordering nationwide.",
     keywords: "leather jackets Pakistan, leather jacket price Pakistan, original leather jacket Pakistan, buy leather jacket online Pakistan"
-  } : pathname === "/blog" ? {
-    ...pageSeo,
-    metaTitle: "Leather Buying Guides for Pakistan | LeatherCulture Journal",
-    metaDescription: "Read practical Pakistan-focused guides on leather jackets, original leather, sizing, prices, care and ordering online from LeatherCulture.",
-    keywords: "leather buying guide Pakistan, original leather Pakistan, leather jacket care Pakistan, leather jacket price Pakistan, leather jacket size guide"
-  } : pageSeo;
+  } : Object.hasOwn(pageSearchMetadata, pathname) ? { ...pageSeo, ...pageSearchMetadata[pathname] } : pageSeo;
   if (marketPageSeo?.metaTitle) {
     $("title").text(marketPageSeo.metaTitle);
     $("meta[property='og:title'],meta[name='twitter:title']").attr("content", marketPageSeo.metaTitle);
   }
   if (marketPageSeo?.metaDescription) $("meta[name='description'],meta[property='og:description'],meta[name='twitter:description']").attr("content", marketPageSeo.metaDescription);
   if (marketPageSeo?.keywords) $("meta[name='keywords']").attr("content", marketPageSeo.keywords);
+  // Built search snippets are refreshed on redeploy, not overwritten by stale CMS metadata in the browser.
+  if ((pathname === "/shop" || product) && marketPageSeo?.metaTitle && marketPageSeo?.metaDescription) $("head title").attr("data-lc-static-seo", "");
   $("html").attr("lang", "en-PK");
   // The sitemap names the homepage with its trailing slash, so the canonical must match it exactly.
   if (pathname === "/") {
@@ -864,20 +852,7 @@ async function buildStorefront(settings, posts, site) {
   }
   if (settings.hero?.subtitle === 'Genuine leather jackets, coats and modern wear from LeatherCulture, handcrafted in Pakistan and delivered to your door with cash on delivery.') settings.hero.subtitle = 'Explore LeatherCulture jacket designs and ask for the material details of each item before ordering.';
   if (settings.footer?.description === 'Genuine leather jackets and modern wear, handcrafted in Pakistan and delivered nationwide.') settings.footer.description = 'Modern jackets delivered nationwide.';
-  localizePakistaniPageMetadata(settings);
-  // These descriptions use visible design features only. Material and construction
-  // details must come from the product record after the owner has verified them.
-  const productSearchMetadata = {
-    "the-blade": ["Black Hooded Jacket – The Blade | LeatherCulture", "Explore The Blade black hooded jacket. Compare photos, current price and available sizes before ordering online in Pakistan."],
-    "the-heritage": ["Brown Collared Jacket – The Heritage | LeatherCulture", "Explore The Heritage brown collared jacket with a centre zip. Check photos, current price and available sizes in Pakistan."],
-    "the-vibe": ["Black and White Contrast Jacket – The Vibe | LeatherCulture", "Explore The Vibe black jacket with white contrast panels. Check photos, current price and sizes before ordering in Pakistan."],
-    "the-nomad": ["Olive Green Stand Collar Jacket – The Nomad | LeatherCulture", "Explore The Nomad olive green stand collar jacket. Compare photos, current price and available sizes in Pakistan."],
-    "the-rune": ["Black Asymmetric Jacket – The Rune | LeatherCulture", "Explore The Rune black asymmetric jacket. Check its photos, current price and available sizes before ordering in Pakistan."]
-  };
-  settings.products = (settings.products || []).map(product => {
-    const seo = productSearchMetadata[product.slug];
-    return seo ? { ...product, metaTitle: seo[0], metaDescription: seo[1] } : product;
-  });
+  settings = applySearchConsoleMetadata(settings);
   // The page text groups are defined in server.js: use the version being deployed, not whichever version
   // the backend happens to run while this build fetches its data.
   const serverSource = await fs.readFile(path.join(root, "server.js"), "utf8");

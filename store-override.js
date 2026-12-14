@@ -602,6 +602,9 @@
   }
 
   function setPageMeta() {
+    // The deploy snapshot already contains its final SEO title, description and canonical.
+    // Keep those tags stable when the public settings API refreshes prices and stock.
+    if (document.getElementById("lc-build-settings") && document.querySelector("head title[data-lc-static-seo]")) return;
     // Product and blog routes carry their own meta; only fall back to the brand defaults on the
     // home page, never on a deeper page (that would stamp the home title onto every product).
     const product = currentProductFromPath();
