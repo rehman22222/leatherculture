@@ -29,6 +29,20 @@ const runUnitChecks = function(api,assert){
   assert(preferJacketCollection(post.body,post,disabled)===post.body,"no link to empty category");
   assert(preferJacketCollection(post.body,{slug:"other-post"},settings)===post.body,"unrelated article untouched");
   assert(preferJacketCollection('<p><a href="/shop">Other anchor</a></p>',post,settings).includes('href="/shop"'),"custom link untouched");
+  for (const [slug, anchor] of [
+    ['leather-jacket-karachi-pakistan', 'jacket collection'],
+    ['leather-jacket-manufacturing-pakistan', 'current LeatherCulture collection'],
+    ['leather-jacket-workshop-pakistan', 'current LeatherCulture collection'],
+    ['leather-jacket-repair-pakistan', 'current LeatherCulture collection'],
+    ['leather-jacket-shalwar-kameez-pakistan', "LeatherCulture's jacket collection"]
+  ]) {
+    const before = `<p>Browse <a href="/shop">${anchor}</a>.</p>`;
+    const after = preferJacketCollection(before, { slug }, settings);
+    assert.equal(after, `<p>Browse <a href="/collections/leather-jackets">${anchor}</a>.</p>`, `${slug} contextual link`);
+    assert.equal(preferJacketCollection(after, { slug }, settings), after, `${slug} idempotence`);
+    assert.equal(preferJacketCollection(before, { slug }, disabled), before, `${slug} disabled collection`);
+    assert.equal(preferJacketCollection('<p><a href="/shop">Owner-edited wording</a></p>', { slug }, settings), '<p><a href="/shop">Owner-edited wording</a></p>', `${slug} owner edit preserved`);
+  }
 };
 runUnitChecks(api, assert);
 console.log('Search Console SEO fixture checks passed.');
