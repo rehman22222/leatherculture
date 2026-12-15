@@ -5,6 +5,11 @@
   --lc-logo-footer: url("/assets/brand/leather-culture-logo-white.webp");
 }
 
+/* The shop grid retains empty Framer slots after inactive products are removed. */
+[data-framer-name="Shop"] .framer-1855ql > :empty {
+  display: none !important;
+}
+
 body.lc-light-header {
   --lc-logo-header: url("/assets/brand/leather-culture-logo-black.webp");
 }
