@@ -56,7 +56,15 @@ async function main() {
       assert.equal(backend('link[rel=canonical]').attr('href'), staticPage('link[rel=canonical]').attr('href'), `canonical ${url}`);
       assert.equal(backend('title').text(), staticPage('title').text(), `title ${url}`);
       assert.equal(backend('article').text().replace(/\s+/g, ' ').trim(), staticPage('article').text().replace(/\s+/g, ' ').trim(), `content ${url}`);
+      if (['/blog/leather-jacket-size-guide', '/blog/leather-jacket-shalwar-kameez-pakistan'].includes(url)) {
+        assert.equal(backend('article a[href="/blog/womens-jackets-pakistan"]').length, 1, `contextual women's guide link ${url}`);
+      }
     }
+    const { applyPriorityBlogContent } = require('../lib/priority-content-seo');
+    const source = { slug: 'leather-jacket-size-guide', body: '<h2>Just ask us</h2>' };
+    assert.equal(applyPriorityBlogContent(source, { blogPosts: [] }).body, source.body, 'do not link an unavailable guide');
+    const linked = applyPriorityBlogContent(source, { blogPosts: [{ slug: 'womens-jackets-pakistan', status: 'published' }] });
+    assert.equal(applyPriorityBlogContent(linked, { blogPosts: [{ slug: 'womens-jackets-pakistan', status: 'published' }] }).body, linked.body, 'contextual guide link must be idempotent');
     const record = tables.blogs.find(p => p.slug === 'pure-leather-types-pakistan');
     const before = record.body; record.body += ' Fixture conflict';
     assert.equal((await fetch(base + '/blog/pure-leather-types-pakistan')).status, 500, 'changed override must fail closed');
