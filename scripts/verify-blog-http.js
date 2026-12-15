@@ -7,6 +7,7 @@ const path = require('path');
 const Module = require('module');
 const assert = require('assert/strict');
 const cheerio = require('cheerio');
+const dist = require('../lib/development-output').storefrontOutput();
 
 async function main() {
   const api = 'https://leatherculture-backend.onrender.com/api/storefront';
@@ -33,7 +34,7 @@ async function main() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    const sitemap = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sitemap.xml'), 'utf8');
+    const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
     const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname).filter(p => p.startsWith('/blog/'));
     assert.equal(paths.length, 29);
     const apiResponse = await fetch(base + '/api/storefront/blogs');
@@ -51,7 +52,7 @@ async function main() {
     for (const url of paths) {
       const response = await fetch(base + url); assert.equal(response.status, 200, url);
       const backend = cheerio.load(await response.text());
-      const staticPage = cheerio.load(fs.readFileSync(path.join(__dirname, '..', 'dist', url, 'index.html'), 'utf8'));
+      const staticPage = cheerio.load(fs.readFileSync(path.join(dist, url, 'index.html'), 'utf8'));
       assert.equal(backend('link[rel=canonical]').attr('href'), staticPage('link[rel=canonical]').attr('href'), `canonical ${url}`);
       assert.equal(backend('title').text(), staticPage('title').text(), `title ${url}`);
       assert.equal(backend('article').text().replace(/\s+/g, ' ').trim(), staticPage('article').text().replace(/\s+/g, ' ').trim(), `content ${url}`);
