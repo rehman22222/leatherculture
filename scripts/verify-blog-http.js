@@ -36,15 +36,15 @@ async function main() {
   try {
     const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
     const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname).filter(p => p.startsWith('/blog/'));
-    assert.equal(paths.length, 29);
+    assert.equal(paths.length, 30);
     const apiResponse = await fetch(base + '/api/storefront/blogs');
     assert.equal(apiResponse.status, 200, 'published blog API');
     const apiPosts = await apiResponse.json();
-    assert.equal(apiPosts.length, 29, 'API must expose the same published articles');
+    assert.equal(apiPosts.length, 30, 'API must expose the same published articles');
     const publicSettingsResponse = await fetch(base + '/api/storefront/settings');
     assert.equal(publicSettingsResponse.status, 200, 'public settings API');
     const publicSettings = await publicSettingsResponse.json();
-    assert.equal(publicSettings.blogPosts.length, 29, 'settings must use corrected public articles');
+    assert.equal(publicSettings.blogPosts.length, 30, 'settings must use corrected public articles');
     assert(!JSON.stringify(publicSettings).includes('Everything we make is genuine leather, cut and finished by hand'), 'old body claim must not appear in public settings');
     for (const post of apiPosts) assert.equal(publicSettings.blogPosts.find(item => item.slug === post.slug)?.body, post.body, `API bodies ${post.slug}`);
     const { resolvePublishedArticles } = require('../lib/published-blog-content');
@@ -68,7 +68,7 @@ async function main() {
     record.body = before;
     assert.equal((await fetch(base + '/blog/pure-leather-types-pakistan')).status, 200, 'article must recover after conflict is resolved');
     assert.equal((await fetch(base + '/api/storefront/blogs')).status, 200, 'API must recover after conflict is resolved');
-    console.log('PASS: 29 backend HTTP articles and public API bodies match static content; conflict is visible, isolated from settings and recovers in an in-memory database.');
+    console.log('PASS: 30 backend HTTP articles and public API bodies match static content; conflict is visible, isolated from settings and recovers in an in-memory database.');
   } finally { server.close(); }
 }
 main().catch(error => { console.error('Blog HTTP verification failed:', error.message); process.exitCode = 1; });
