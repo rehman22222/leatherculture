@@ -6,6 +6,7 @@ const { materialize, publicPhone } = require("./build-storefront");
 const { legalLinks, profileUrl, cardImage } = require("../lib/seo");
 const { CATEGORY_CATALOG, categoryIsIndexable } = require("../lib/category-catalog");
 const { expectedSeo } = require("../lib/search-console-seo");
+const { renderCategoryPage } = require("../lib/category-renderer");
 const typesOf = node => [].concat(node["@type"] || []);
 
 const output = require('../lib/development-output').storefrontOutput();
@@ -13,6 +14,14 @@ const xml = fs.readFileSync(path.join(output, "sitemap.xml"), "utf8");
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]));
 const siteOrigin = "https://www.leatherculture.shop";
 const seenTitles = new Map(), seenDescriptions = new Map();
+// Related editorial links must follow publication status, not imply product availability.
+const jacketCategory = CATEGORY_CATALOG.find(category => category.slug === "leather-jackets");
+const guideFixture = { products: [{ slug: "fixture-jacket", name: "Fixture jacket", category: jacketCategory.id, price: "Rs 18,999", enabled: true }], categories: [jacketCategory], checkout: {}, blogPosts: [{ slug: "mens-leather-jacket-styles-pakistan", status: "published" }, { slug: "womens-jackets-pakistan", status: "draft" }] };
+const guideHtml = cheerio.load(renderCategoryPage(jacketCategory, guideFixture));
+assert.equal(guideHtml('.lc-category-guide a[href="/blog/mens-leather-jacket-styles-pakistan"]').length, 1);
+assert.equal(guideHtml('.lc-category-guide a[href="/blog/womens-jackets-pakistan"]').length, 0);
+guideFixture.blogPosts[1].status = "published";
+assert.equal(cheerio.load(renderCategoryPage(jacketCategory, guideFixture))('.lc-category-guide a[href="/blog/womens-jackets-pakistan"]').length, 1);
 const outputFileFor = pathname => pathname === "/"
   ? path.join(output, "index.html")
   : path.join(output, pathname.replace(/^\//, ""), "index.html");

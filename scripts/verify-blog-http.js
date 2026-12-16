@@ -59,6 +59,11 @@ async function main() {
       if (['/blog/leather-jacket-size-guide', '/blog/leather-jacket-shalwar-kameez-pakistan'].includes(url)) {
         assert.equal(backend('article a[href="/blog/womens-jackets-pakistan"]').length, 1, `contextual women's guide link ${url}`);
       }
+      if (url === '/blog/leather-jacket-care-pakistan') {
+        const article = backend('article').text();
+        assert(article.includes('suede, coated leather and synthetic finishes may need different handling'), 'material-specific dust advice');
+        assert(!article.includes('Regular dry cleaners often use chemicals that strip the finish'), 'avoid unsupported cleaning claim');
+      }
     }
     const { applyPriorityBlogContent } = require('../lib/priority-content-seo');
     const source = { slug: 'leather-jacket-size-guide', body: '<h2>Just ask us</h2>' };
