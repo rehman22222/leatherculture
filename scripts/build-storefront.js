@@ -825,6 +825,18 @@ function frontLoad($, settings, assets, pathname) {
       image.attr("loading", "lazy");
     }
   });
+  // The exported shop template preloads an unrelated image. Replace that hint
+  // with the actual above-the-fold hero, using the same responsive selection.
+  if (pathname === '/shop') {
+    const hero = $("header img[src*='HdE6FLCHJd2VT91mYyisz2G77g8']").first();
+    if (hero.length) {
+      $("link[rel='preload'][as='image']").remove();
+      const preload = $('<link rel="preload" as="image" fetchpriority="high">').attr('href', hero.attr('src'));
+      if (hero.attr('srcset')) preload.attr('imagesrcset', hero.attr('srcset'));
+      if (hero.attr('sizes')) preload.attr('imagesizes', hero.attr('sizes'));
+      $('head').append(preload);
+    }
+  }
   if (pathname === "/") prioritiseHomepageHero($);
   smallLogoSources($);
   const answers = $("body > .lc-answers").first();

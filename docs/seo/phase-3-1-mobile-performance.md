@@ -1,0 +1,28 @@
+﻿# Phase 3.1 mobile performance — local release report
+
+Baseline: commit 7264c79e3c26c43e9efe57714010d78fbd9bf265. This work is local only; no production settings, data or GA4 behavior were changed. The reports are Lighthouse 12.8.2 runs on a local Python HTTP server with fresh Chrome profiles, standard mobile simulation and throttling. Three runs per page per build; each column is its own median. The homepage uses absolute production-host asset URLs, so the lab also depends on the network; the first baseline home/shop runs overlapped an application build or fast local checks, which adds noise. Real-user Core Web Vitals, INP and production cache timings were not measured.
+
+| Page | Version | Performance | SEO | Accessibility | Best practices | LCP ms | CLS | TBT ms | Transferred bytes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Home | Before | 78 | 100 | 99 | 96 | 5370 | 0.000 | 138 | 1490950 |
+| Home | After | 79 | 100 | 99 | 96 | 5353 | 0.000 | 100 | 1490952 |
+| Shop | Before | 62 | 100 | 100 | 100 | 9371 | 0.000 | 91 | 1851772 |
+| Shop | After | 62 | 100 | 100 | 100 | 8487 | 0.000 | 95 | 1729151 |
+| Blog | Before | 66 | 100 | 100 | 100 | 7594 | 0.000 | 60 | 2494574 |
+| Blog | After | 67 | 100 | 100 | 100 | 6234 | 0.000 | 94 | 2074932 |
+| The Blade | Before | 96 | 100 | 96 | 96 | 2708 | 0.036 | 57 | 551584 |
+| The Blade | After | 96 | 100 | 96 | 96 | 2711 | 0.036 | 56 | 551593 |
+| Cognac satchel | Before | 92 | 100 | 96 | 96 | 3232 | 0.036 | 57 | 665868 |
+| Cognac satchel | After | 92 | 100 | 96 | 96 | 3312 | 0.036 | 60 | 665859 |
+
+LCP elements in the baseline reports: homepage animated hero image (occasionally its brand strip logo); shop and blog above-the-fold hero images; both product pages' first product photo. Collection's LCP was the hero H1; the size guide's was its cover image in the previous release measurements. Shop/blog show large render-blocking Framer CSS and substantial unused CSS; homepage shows client JavaScript and main-thread work; blog cards had some oversized imagery. Product media are WebP but can be further adapted to device sizes. Google tag script contributes unused JavaScript in the lab; analytics and consent behavior were deliberately left unchanged. Some pre-existing font and animated layout dependencies make stylesheet deferral, font replacement, animation removal and aggressive JavaScript splitting visually or functionally risky without broader work. No AVIF conversion or font substitution was made. Existing caching headers were preserved and local HTTP metrics cannot establish production cache effectiveness. Server-side API is a build dependency; the browser rechecks catalogue availability for purchases.
+
+Verified changes: replace the shop template's unrelated preload with exactly the actual hero and its existing srcset/sizes, keeping the hero eager/high priority; generate four smaller WebP journal cards through existing card-image selection while preserving originals and aspect ratio. Preload assertions are added to the SEO test. Shop median LCP decreased about 0.88s and blog about 1.36s in these runs, with no claim of causation or guaranteed field improvement. Home and product performance changes are within likely run variability; mobile shop, blog and homepage still fall below the 90 target. Avoiding regression to design and functionality takes priority over chasing a lab score.
+
+Homepage catalogue price handling was reviewed: each build fetches the public catalogue afresh with no-store, then React uses the same snapshot for HTML and hydration. Client refresh obtains the current price and stock, and every cart action revalidates against the live catalogue; outages fail closed. The pre-JavaScript snapshot may be stale after a catalogue change until the next successful build. A reliable automatic rebuild on catalogue mutation would require a protected server-side event/webhook and separately authorized hosting/CMS configuration; no unverified trigger was added. Until then, rebuild after catalogue updates and monitor deployment; server-side checkout validation remains essential.
+
+Verification: build PASS; SEO 49-route/schema PASS; commerce PASS; CMS backend fixture 34 articles/conflict recovery PASS; account and account-mail fixtures PASS; deployment guard PASS; homepage pricing regression PASS on desktop/mobile for all jackets, satchel, schema, cart and checkout, simulated price/stock changes, delayed and failed catalogue. No real orders or customer emails. Before/after screenshots at 1440x900 and 390x844 of shop, collection, jacket, bag, blog and article matched exactly at the sampled viewport except minor image compression in the blog cards; homepage screenshots matched on mobile, with a nearly zero difference at the desktop animation thumbnails. These checks do not prove visual parity at every scroll position.
+
+All configurable profiles, npm cache, temp, output and screenshots are under D:/LeatherCulture-Dev/Phase31-20261224; the existing repository and Next intermediates are on D:. C: free 2.49 GiB before and after; D: approximately 105.26 to 104.86 GiB during measurement. Lighthouse JSON and screenshots remain outside git. Existing unrelated untracked files were preserved.
+
+Release considerations: mobile LCP remains poor for shop/blog; obtain production field data and investigate rendering/Framer CSS with visual and interaction coverage before further changes. Confirm the approved GA4 property/consent before additional tracking. No production deployment, preview deployment, database writes or indexing requests have been performed. Production release requires owner approval and post-deployment monitoring.

@@ -14,6 +14,9 @@ const shopPage = cheerio.load(fs.readFileSync(path.join(output, 'shop', 'index.h
 const shopHero = shopPage('header img[src*="HdE6FLCHJd2VT91mYyisz2G77g8"]').first();
 assert.equal(shopHero.attr('loading'), 'eager', 'Shop hero must not be lazy-loaded');
 assert.equal(shopHero.attr('fetchpriority'), 'high', 'Shop hero should receive high fetch priority');
+const shopPreloads = shopPage('link[rel="preload"][as="image"]');
+assert.equal(shopPreloads.length, 1, 'Shop should preload only its actual hero image');
+assert.equal(shopPreloads.first().attr('href'), shopHero.attr('src'), 'Shop preload must match the displayed hero');
 const xml = fs.readFileSync(path.join(output, "sitemap.xml"), "utf8");
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]));
 const siteOrigin = "https://www.leatherculture.shop";
