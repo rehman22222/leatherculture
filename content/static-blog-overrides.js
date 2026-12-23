@@ -4,6 +4,8 @@
 // during the static Vercel build. This keeps their SEO pages live when the headless CMS has
 // not yet received the same record, while allowing the normal CMS workflow for every other post.
 module.exports = [
+  "hooded-vs-stand-collar-jacket-pakistan",
+  "how-to-measure-handbag-size-pakistan",
   "leather-jacket-with-chinos-pakistan",
   "top-handle-vs-shoulder-bag-pakistan",
   "womens-jackets-pakistan",
