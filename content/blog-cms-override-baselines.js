@@ -2,6 +2,7 @@
 // null means no published CMS article existed at review. Update only after reviewing
 // and reconciling a deliberate CMS change with the repository override.
 module.exports = {
+  'leather-jacket-with-chinos-pakistan': null,
   'top-handle-vs-shoulder-bag-pakistan': null,
   'womens-jackets-pakistan': null,
   'leather-jacket-karachi-pakistan': null,
