@@ -26,6 +26,10 @@ async function main() {
   const slugs = ['the-blade', 'the-heritage', 'the-vibe', 'the-nomad', 'the-rune'];
   const actual = Object.fromEntries(live.products.filter(p => slugs.includes(p.slug) && p.enabled !== false).map(p => [p.slug, p.price]));
   assert.equal(Object.keys(actual).length, 5, 'Five enabled catalogue records required');
+  const initial = cheerio.load(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'));
+  const initialCards = initial('.price-amount').map((_, element) => initial(element).text().replace(/\s+/g, ' ').trim()).get();
+  assert.deepEqual(initialCards, slugs.map(slug => actual[slug]), 'Server-rendered homepage cards must use the current catalogue snapshot');
+  assert.equal(initial('.rail-price').first().text().replace(/\s+/g, ' ').trim(), actual[slugs[0]], 'Server-rendered first preview must use the catalogue snapshot');
   const shop = cheerio.load(fs.readFileSync(path.join(dist, 'shop', 'index.html'), 'utf8'));
   for (const slug of slugs) {
     const card = shop('a').filter((_, element) => (shop(element).attr('href') || '').includes(`/shop/${slug}`)).first();
@@ -109,6 +113,13 @@ async function main() {
       const homepageText = await evaluate('document.body.innerText');
       assert(!homepageText.includes('Ordered the trench coat') && !homepageText.includes('Paste a real customer review'), 'demo and placeholder reviews must not reappear after hydration');
       assert(!runtimeErrors.some(text => /hydrat|minified React error #418|react\.dev\/errors\/418/i.test(text)), `homepage must hydrate without mismatch: ${runtimeErrors.join('; ')}`);
+      if (viewport.mobile) {
+        await evaluate("document.querySelector('.hdr-menu-btn').click()");
+        await waitFor("document.querySelector('.hdr-menu-btn')?.getAttribute('aria-expanded') === 'true'", 'mobile menu opens');
+        assert(await evaluate("!!document.querySelector('.hdr-menu nav a[href$=\"/shop\"]')"), 'mobile menu includes shop navigation');
+        await evaluate("document.querySelector('.hdr-menu-btn').click()");
+        await waitFor("document.querySelector('.hdr-menu-btn')?.getAttribute('aria-expanded') === 'false'", 'mobile menu closes');
+      }
       if (process.env.LC_CHECK_CLAIMS) {
         const body = await evaluate('document.body.innerText');
         console.log(`${viewport.mobile ? 'mobile' : 'desktop'} claim check: demoReview=${body.includes('Ordered the trench coat')}, placeholderReview=${body.includes('Paste a real customer review')}`);
@@ -163,6 +174,7 @@ async function main() {
       fixtureDelayMs = 1500;
       await evaluate("document.querySelector('.pdp-buy button').click()");
       await sleep(200);
+      check(await evaluate("document.querySelector('.pdp-price span').textContent"), actual['the-blade']);
       await evaluate("document.querySelectorAll('.pdp-nav button')[1].click()");
       await waitFor(`JSON.parse(localStorage.getItem('lc_cart_v1')||'[]').some(x=>x.slug==='the-blade' && x.price===${JSON.stringify(actual['the-blade'])})`, 'add survives product switch while catalogue is slow');
       fixtureDelayMs = 0;
@@ -188,8 +200,31 @@ async function main() {
         await go('/cart'); await waitFor(`document.body.innerText.includes(${JSON.stringify(actual[slug])})`, `cart ${slug}`);
         await go('/checkout'); await waitFor(`document.body.innerText.includes(${JSON.stringify(actual[slug])})`, `checkout ${slug}`);
       }
+      const bag = live.products.find(product => product.slug === 'cognac-top-handle-satchel' && product.enabled !== false);
+      assert(bag, 'The enabled satchel must be present in the catalogue');
+      await go('/shop/cognac-top-handle-satchel');
+      await evaluate("localStorage.removeItem('lc_cart_v1')");
+      await command('Page.reload'); await waitFor("document.readyState === 'complete' && !!document.querySelector('#product-add')", 'satchel product');
+      check(await evaluate("document.querySelector('.product-price').textContent"), bag.price);
+      const bagSchemaPrice = await evaluate(`JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].find(x=>x['@type']==='Product').offers.price`);
+      assert.equal(Number(bagSchemaPrice), Number(bag.price.replace(/[^0-9.]/g, '')), 'satchel schema price');
+      assert(!(await evaluate("document.querySelector('#product-reviews').innerText.includes('this jacket')")), 'satchel review text must not call the product a jacket');
+      await evaluate("document.querySelector('#product-add').click()");
+      await waitFor("JSON.parse(localStorage.getItem('lc_cart_v1')||'[]').length > 0", 'add satchel');
+      await go('/cart'); await waitFor(`document.body.innerText.includes(${JSON.stringify(bag.price)})`, 'satchel cart price');
+      await go('/checkout'); await waitFor(`document.body.innerText.includes(${JSON.stringify(bag.price)})`, 'satchel checkout price');
+      console.log(`${viewport.mobile ? 'mobile' : 'desktop'}: satchel product, schema, cart and checkout price passed`);
       console.log(`${viewport.mobile ? 'mobile' : 'desktop'}: five cards, previews, product data, schema, carts and checkout totals; switching, reopen and simulated price change passed`);
     }
+    fixture = structuredClone(live);
+    for (const variant of fixture.products.find(product => product.slug === 'the-blade').variants || []) variant.stock = 0;
+    await evaluate("localStorage.removeItem('lc_cart_v1')");
+    await go('/');
+    await waitFor("document.querySelector('.rail-price')?.textContent === 'Check price'", 'sold-out catalogue removes the snapshot price');
+    await evaluate(`[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='View jacket').click()`);
+    await waitFor("document.querySelector('.pdp')?.classList.contains('is-open')", 'sold-out preview opens');
+    assert.equal(await evaluate(`[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Price unavailable')?.disabled`), true, 'Sold-out catalogue must not permit add to cart');
+    assert.equal(await evaluate("JSON.parse(localStorage.getItem('lc_cart_v1')||'[]').length"), 0, 'Sold-out product must not enter cart');
     fixture = null;
     await go('/'); await sleep(1800);
     check(await evaluate("document.querySelector('.rail-price').textContent"), 'Check price');

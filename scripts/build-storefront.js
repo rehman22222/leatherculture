@@ -814,8 +814,10 @@ function frontLoad($, settings, assets, pathname) {
     const isPhoneHero = isHomeHero
       && image.parents(".ssr-variant.hidden-a8katl.hidden-72rtr7").length > 0
       && image.parents("[data-framer-name='Hero Carousel']").length === 0;
+    const isShopHero = pathname === "/shop" && image.parents("header").length > 0
+      && src.includes("HdE6FLCHJd2VT91mYyisz2G77g8");
     image.attr("decoding", "async");
-    if (isPhoneHero) {
+    if (isPhoneHero || isShopHero) {
       image.attr("fetchpriority", "high").attr("loading", "eager");
     } else if (isHomeHero) {
       image.removeAttr("fetchpriority").attr("loading", "lazy");

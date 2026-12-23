@@ -25,7 +25,7 @@
   }
   function render(reviews, slug) {
     const rows = forProduct(reviews, slug), data = markup(rows, slug);
-    if (!rows.length) return '<h2>Customer reviews</h2><p>No customer reviews for this jacket yet. After delivery, use the review link in your order email to share your experience.</p>';
+    if (!rows.length) return '<h2>Customer reviews</h2><p>No customer reviews for this product yet. After delivery, use the review link in your order email to share your experience.</p>';
     return `<h2>Customer reviews</h2><p>${data.aggregateRating.ratingValue} / 5 from ${rows.length} verified purchase review${rows.length === 1 ? "" : "s"}</p><div class="product-review-list">${rows.map(r => `<article><p><strong>${esc(r.name)}</strong>${r.city ? ` &middot; ${esc(r.city)}` : ""} &middot; ${r.rating} / 5</p><p>${esc(r.text)}</p></article>`).join("")}</div>`;
   }
   return { forProduct, markup, render };

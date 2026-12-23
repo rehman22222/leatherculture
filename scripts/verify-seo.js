@@ -10,6 +10,10 @@ const { renderCategoryPage } = require("../lib/category-renderer");
 const typesOf = node => [].concat(node["@type"] || []);
 
 const output = require('../lib/development-output').storefrontOutput();
+const shopPage = cheerio.load(fs.readFileSync(path.join(output, 'shop', 'index.html'), 'utf8'));
+const shopHero = shopPage('header img[src*="HdE6FLCHJd2VT91mYyisz2G77g8"]').first();
+assert.equal(shopHero.attr('loading'), 'eager', 'Shop hero must not be lazy-loaded');
+assert.equal(shopHero.attr('fetchpriority'), 'high', 'Shop hero should receive high fetch priority');
 const xml = fs.readFileSync(path.join(output, "sitemap.xml"), "utf8");
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]));
 const siteOrigin = "https://www.leatherculture.shop";

@@ -80,8 +80,13 @@ for (const match of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
   if (data.product.category === 'leather-jackets') {
     assert(guideLinks.includes('/blog/leather-jacket-size-guide'), `Jacket size guide missing on ${url.pathname}`);
     assert(guideLinks.includes('/blog/leather-jacket-care-pakistan'), `Jacket care guide missing on ${url.pathname}`);
+    if (['the-blade', 'the-nomad'].includes(data.product.slug) && sitemap.includes('/blog/hooded-vs-stand-collar-jacket-pakistan')) assert(guideLinks.includes('/blog/hooded-vs-stand-collar-jacket-pakistan'), `Jacket comparison guide missing on ${url.pathname}`);
   } else if (data.product.category === 'leather-bags') {
     assert(guideLinks.includes('/blog/original-leather-bags-pakistan'), `Bag buying guide missing on ${url.pathname}`);
+    if (data.product.slug === 'cognac-top-handle-satchel') {
+      for (const slug of ['how-to-measure-handbag-size-pakistan', 'top-handle-vs-shoulder-bag-pakistan']) if (sitemap.includes(`/blog/${slug}`)) assert(guideLinks.includes(`/blog/${slug}`), `Satchel guide ${slug} missing`);
+      assert(!page('#product-reviews').text().includes('this jacket'), 'Satchel review copy must not describe a jacket');
+    }
   }
   assert(page("#product-reviews").length);
   assert(page(".product-info details").text().includes(data.checkout.returnsPolicy));

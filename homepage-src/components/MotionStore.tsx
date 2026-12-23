@@ -80,7 +80,6 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   useEffect(() => { setCart(readCart()); cartLoaded.current = true; }, []);
   const refreshPrices = useCallback(async () => {
     const request = ++priceRequest.current;
-    setPrices({});
     try {
       const next = await fetchCataloguePrices();
       if (request !== priceRequest.current) return null;
@@ -90,7 +89,12 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
         return current ? { ...line, price: current.label, unitPrice: current.amount, variantId: current.variantId, variantName: current.variantName } : line;
       }));
       return next;
-    } catch { return null; }
+    } catch {
+      // Keep the displayed snapshot during a refresh, but fail closed if the
+      // current request actually fails. Cart actions always fetch again.
+      if (request === priceRequest.current) setPrices({});
+      return null;
+    }
   }, []);
   useEffect(() => {
     void refreshPrices();
