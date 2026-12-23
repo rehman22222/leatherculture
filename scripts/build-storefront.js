@@ -7,7 +7,7 @@ const { profileUrl, organization, verificationTags, analyticsTags, displayImage,
 const { renderPolicyPage, policyPaths, POLICY_UPDATED } = require("../lib/policy-pages");
 const { renderProductPage } = require("../lib/product-renderer");
 const { renderCategoryPage, categoryDirectory, categoryStyles } = require("../lib/category-renderer");
-const { normalizeStoreCategories, categoryIsIndexable } = require("../lib/category-catalog");
+const { normalizeStoreCategories, categoryIsIndexable, productsForCategory } = require("../lib/category-catalog");
 const { shippingDetails, returnPolicy } = require("../shop/commerce-schema");
 const { sourcesFor } = require("../lib/citations");
 const { socialWidget } = require("../lib/social-links");
@@ -252,7 +252,7 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   });
   const policy = settings.checkout?.returnsPolicy?.trim() || fallbackPolicy;
   const deliveryEstimate = (String(settings.checkout?.codNote || "").match(/\d+\s*[-–]\s*\d+\s*(?:working\s+)?days/i) || [])[0];
-  const prices = (settings.products || []).filter(item => item.enabled !== false).map(item => priceValue(item.price)).filter(Boolean);
+  const prices = productsForCategory(settings, "leather-jackets").map(item => priceValue(item.price)).filter(Boolean);
   const priceText = prices.length ? ` Current collection prices start at Rs ${Math.min(...prices).toLocaleString("en-US")}.` : "";
   const deliveryText = deliveryEstimate ? ` Estimated delivery across Pakistan takes ${escape(deliveryEstimate)}.` : "";
   const leadCopy = {

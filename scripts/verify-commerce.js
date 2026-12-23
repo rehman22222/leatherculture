@@ -8,6 +8,9 @@ const reviews = require("../shop/product-reviews");
 const { reviewSelection, reviewProducts, storefrontReview } = require("../lib/review-input");
 const { renderProductPage } = require("../lib/product-renderer");
 const { materialize } = require("./build-storefront");
+const { storefrontOutput } = require("../lib/development-output");
+const { normalizeStoreCategories } = require("../lib/category-catalog");
+const { siteFooterParts } = require("../lib/site-footer");
 const checkout = { shippingFee: 250, freeShippingFrom: 10000 };
 assert.equal(shippingFor(9999, checkout), 250);
 assert.equal(shippingFor(10000, checkout), 0);
@@ -41,6 +44,18 @@ for (const key of ["email", "orderId", "ip", "token", "_id"]) assert(!(key in pu
 const product = { slug: "the-blade", name: "The Blade", description: "A jacket", image: "/assets/brand/leather-culture-logo-black.png", price: "Rs 15,000", variants: [{ id: "L", stock: 1, enabled: true, name: "Large" }] };
 const settings = { checkout: confirmed, products: [product], productReviews: rows, blogPosts: [], footer: {}, content: { values: {} } };
 const html = materialize(renderProductPage(product, settings), settings, "/shop/the-blade", [], "https://www.leatherculture.shop");
+const mixed = normalizeStoreCategories({ ...settings, products: [
+  { ...product, category: "leather-jackets", price: "Rs 18,999" },
+  { slug: "bag", name: "Bag", category: "leather-bags", price: "Rs 11,999", enabled: true }
+] });
+const priceFixture = '<!doctype html><html><head><title>Fixture</title></head><body><div class="lc-answers"><p class="lc-lede"></p></div></body></html>';
+const lead = cheerio.load(materialize(priceFixture, mixed, "/", [], "https://www.leatherculture.shop"))('.lc-answers .lc-lede').first().text();
+assert(lead.includes('Rs 18,999'), 'Jacket starting price must come from jacket products');
+assert(!lead.includes('Rs 11,999'), 'A cheaper bag must not set the jacket starting price');
+assert(siteFooterParts(mixed).body.includes('/collections/leather-bags'), 'Available bags must have a collection link');
+assert(!siteFooterParts(mixed).body.includes('Bags, shoes and accessories coming soon'));
+const noBags = normalizeStoreCategories({ ...mixed, products: mixed.products.filter(p => p.category !== 'leather-bags') });
+assert(!siteFooterParts(noBags).body.includes('/collections/leather-bags'), 'Empty bag categories must not get a footer link');
 const $ = cheerio.load(html);
 const nodes = $("script[type='application/ld+json']").toArray().flatMap(e => { const data = JSON.parse($(e).text()); return data["@graph"] || [data]; });
 const node = nodes.find(n => n["@type"] === "Product");
@@ -49,7 +64,7 @@ assert.equal(node.aggregateRating.reviewCount, $(".product-review-list article")
 assert($("#product-reviews").text().includes("3 / 5"));
 assert($(".product-info details").text().includes(confirmed.returnsPolicy));
 // Published builds must have consistent shipping and crawlable links on every product page.
-const root = path.join(__dirname, "..", "dist");
+const root = storefrontOutput();
 const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
 for (const match of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
   const url = new URL(match[1]);
@@ -61,7 +76,13 @@ for (const match of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
   assert.deepEqual(productSchema.offers.shippingDetails, shippingDetails(Number(productSchema.offers.price), data.checkout));
   assert.deepEqual(productSchema.offers.hasMerchantReturnPolicy || null, returnPolicy(data.checkout));
   assert.equal(page(".product-related a[href^='/shop/']").length, 4);
-  assert.equal(page(".product-guides a[href^='/blog/']").length, 6);
+  const guideLinks = page(".product-guides a[href^='/blog/']").map((_, element) => page(element).attr('href')).get();
+  if (data.product.category === 'leather-jackets') {
+    assert(guideLinks.includes('/blog/leather-jacket-size-guide'), `Jacket size guide missing on ${url.pathname}`);
+    assert(guideLinks.includes('/blog/leather-jacket-care-pakistan'), `Jacket care guide missing on ${url.pathname}`);
+  } else if (data.product.category === 'leather-bags') {
+    assert(guideLinks.includes('/blog/original-leather-bags-pakistan'), `Bag buying guide missing on ${url.pathname}`);
+  }
   assert(page("#product-reviews").length);
   assert(page(".product-info details").text().includes(data.checkout.returnsPolicy));
 }

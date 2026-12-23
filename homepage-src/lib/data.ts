@@ -82,7 +82,7 @@ export const REEL = { src: "/assets/hanging-reel-web-current.mp4", light: "/asse
 /* ---------- categories ---------- */
 export const CATEGORIES = [
   { name: "Leather Jackets", sub: "5 pieces", img: local("cat-jackets"), alt: "Brown leather jacket on a wooden hanger in a shop", href: `${SITE}/shop`, live: true },
-  { name: "Leather Bags", sub: "Coming soon", img: local("cat-bags"), alt: "Brown leather tote bag on a wooden counter", href: "#categories", live: false },
+  { name: "Leather Bags", sub: "Explore bags", img: local("cat-bags"), alt: "Brown leather tote bag on a wooden counter", href: `${SITE}/shop`, live: true },
   { name: "Leather Shoes", sub: "Coming soon", img: local("cat-shoes"), alt: "Leather loafers and boots on wooden shelves", href: "#categories", live: false },
   { name: "Leather Accessories", sub: "Coming soon", img: local("cat-accessories"), alt: "Leather wallets, belts and keyrings on a wooden table", href: "#categories", live: false }
 ];
