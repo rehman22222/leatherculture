@@ -15,8 +15,12 @@ module.exports = {
   'slim-wallet-vs-bifold-pakistan': null,
   'leather-laptop-backpack-pakistan': null,
   'leather-duffel-bag-pakistan': null,
-  'suede-jacket-pakistan-care-fit-guide': null,
-  'burgundy-leather-jacket-karachi-style-guide': null,
+  // Reconciled 2026-12-26: the CMS now holds the reviewed override byte for byte, verified
+  // field by field against content/suede-jacket-pakistan-care-fit-guide.js at HEAD 3df7872.
+  'suede-jacket-pakistan-care-fit-guide': 'f74805152fc0bf48ebd5d265de74571b7a343cec1269ff0e6c8731a867ae7dbd',
+  // Reconciled 2026-12-26: as above, verified against
+  // content/burgundy-leather-jacket-karachi-style-guide.js at HEAD 3df7872.
+  'burgundy-leather-jacket-karachi-style-guide': 'c41522f24367b734a103ca80daa010055364344c8b5537fa52f7c63c2cf50137',
   'leather-jacket-workshop-pakistan': null,
   'leather-jacket-manufacturing-pakistan': null,
   'leather-jacket-repair-pakistan': null,

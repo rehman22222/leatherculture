@@ -280,6 +280,18 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
       if (value) replacements.set(normalize(item.original), value);
     }
   }
+  // The same reviewed-correction pattern as the /about block below, but for the trust badges that
+  // label checkout.returnsPolicy. That policy grants a refund request, undamaged, with the customer
+  // paying the return courier - it grants no exchange, so a label naming one misstates the remedy.
+  // Only the exact known value is replaced, so a later owner edit in the CMS stays authoritative.
+  const policyLabelCopy = {
+    "c7e3c65d0e": ["Easy exchanges", "Easy returns"],
+    "ea9889f0eb": ["Returns and exchanges", "Returns policy"]
+  };
+  for (const group of settings.content?.groups || []) for (const item of group.items || []) {
+    const pair = policyLabelCopy[item.key];
+    if (pair && settings.content?.values?.[item.key] === pair[0]) replacements.set(normalize(item.original), pair[1]);
+  }
   if (pathname === "/about") {
     // Replace only the known template-era values; later owner edits remain authoritative.
     const aboutCopy = {
@@ -304,7 +316,9 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
   replacements.set("info@leatherculture.shop", settings.footer?.email || "contact@leatherculture.shop");
   replacements.set("test@gmail.com", settings.footer?.email || "contact@leatherculture.shop");
   replacements.set("Change your mind? Return any item easily within thirty days.", policy);
-  replacements.set("Easy Returns", "Returns and exchanges");
+  // The body bound to this badge is checkout.returnsPolicy, which grants a refund request and
+  // nothing else, so the label may not say "exchanges".
+  replacements.set("Easy Returns", "Returns");
   replacements.set("4.9/5 rating", "Customer support");
   replacements.set("Best sellers", "Our collection");
   replacements.set("Our best selling leather jackets and wear", "Our leather jackets and wear");
@@ -696,7 +710,7 @@ function factsTable(settings) {
     ["Delivery fee", fee ? `${money(fee)}${free ? `, free on orders of ${money(free)} or more` : ""}` : "Free"],
     checkout.codEnabled !== false && ["Payment", "Cash on delivery"],
     prices.length && ["Prices", `${money(Math.min(...prices))} to ${money(Math.max(...prices))}`],
-    ["Returns and exchanges", String(checkout.returnsPolicy || "").trim() || fallbackPolicy]
+    ["Returns", String(checkout.returnsPolicy || "").trim() || fallbackPolicy]
   ].filter(Boolean);
   return `<table class="lc-facts"><caption>Ordering from LeatherCulture at a glance</caption><tbody>${rows.map(([label, value]) => `<tr><th scope="row">${escape(label)}</th><td>${escape(value)}</td></tr>`).join("")}</tbody></table>`;
 }
@@ -1134,7 +1148,7 @@ function llmsText(settings, products, posts, site) {
     "- Country: Pakistan. Delivers nationwide.",
     "- Payment: cash on delivery only.",
     `- Delivery: ${fee ? `${money(fee)}, free on orders of ${money(free)} or more` : "free"}. ${checkout.codNote || ""}`.trim(),
-    `- Returns and exchanges: ${checkout.returnsPolicy || fallbackPolicy}`,
+    `- Returns: ${checkout.returnsPolicy || fallbackPolicy}`,
     ...(prices.length ? [`- Price range: ${money(Math.min(...prices))} to ${money(Math.max(...prices))}.`] : []),
     "- Currency: PKR.",
     `- Contact: ${settings.footer?.email || "contact@leatherculture.shop"}`,

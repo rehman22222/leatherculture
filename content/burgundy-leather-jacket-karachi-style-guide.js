@@ -62,7 +62,7 @@ module.exports = {
 
 <p>Many buyers start with black because it feels safe. Burgundy offers some of the same versatility while giving an outfit a warmer focal point. It can feel polished at a dinner, intentional at a creative workplace and relaxed with denim on a cooler evening. In Karachi, a jacket often earns its place through evenings, air-conditioned spaces, travel and occasional smart-casual plans rather than extreme-winter use.</p>
 
-<p>The useful question is not whether burgundy is fashionable in the abstract. It is whether the shade works with trousers, shoes and shirts you already wear. A deep, low-shine burgundy is generally easier to repeat than a very bright finish. Look at customer photos or multiple product images where possible, because lighting can make red tones appear quite different from one screen to another.</p>
+<p>The useful question is not whether burgundy is fashionable in the abstract. It is whether the shade works with trousers, shoes and shirts you already wear. A deep, low-shine burgundy is generally easier to repeat than a very bright finish. Look at customer photos or multiple product images where possible, because lighting can make red tones appear quite different from one screen to another. To compare the colours, designs and prices actually available, explore <a href="/collections/leather-jackets">our current jacket collection</a>.</p>
 
 <div class="table-scroll">
 <table>

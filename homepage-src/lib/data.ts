@@ -128,14 +128,14 @@ export const FACTS: [string, string][] = [
   ["Delivery fee", "Rs 250, free on orders of Rs 10,000 or more"],
   ["Payment", "Cash on delivery"],
   ["Prices", "Check each product page for current prices"],
-  ["Returns and exchanges", "You can request a refund within 7 days of receiving your order, provided the product is undamaged. Customers arrange and pay for the return courier. To request a return, email contact@leatherculture.shop with your order details before sending your item."]
+  ["Returns", "You can request a refund within 7 days of receiving your order, provided the product is undamaged. Customers arrange and pay for the return courier. To request a return, email contact@leatherculture.shop with your order details before sending your item."]
 ];
 export const FAQ: [string, string][] = [
   ["Does LeatherCulture deliver across Pakistan?", "Yes. LeatherCulture delivers anywhere in Pakistan with cash on delivery. Orders arrive in 5-7 days. Delivery costs Rs 250, and it is free on orders of Rs 10,000 or more."],
   ["How do I pay for my order?", "Cash on delivery. You pay the courier in cash when the parcel reaches you. Nothing is charged before the order is in your hands."],
   ["How much does delivery cost?", "Delivery is Rs 250 anywhere in Pakistan and free on orders of Rs 10,000 or more. Orders arrive in 5-7 days."],
   ["Is the leather genuine?", "Check the individual product details and ask our team to confirm the shell material, lining and construction before ordering."],
-  ["Can I exchange an item if the size is wrong?", "You can request a refund within 7 days of receiving your order, provided the product is undamaged. Customers arrange and pay for the return courier. To request a return, email contact@leatherculture.shop with your order details before sending your item."],
+  ["Can I return an item if the size is wrong?", "You can request a refund within 7 days of receiving your order, provided the product is undamaged. Customers arrange and pay for the return courier. To request a return, email contact@leatherculture.shop with your order details before sending your item."],
   ["How do I choose the right size?", "Compare measurements with a jacket that fits and contact the team if you need help with the available size."],
   ["How should I care for a leather jacket?", "Follow the care label for the exact material and finish, or ask the seller or a qualified specialist before applying a product."],
   ["How can I tell real leather from imitation leather?", "Grain, edges and photographs offer clues but do not prove composition. Ask the seller for a written description of the exact outer material."]

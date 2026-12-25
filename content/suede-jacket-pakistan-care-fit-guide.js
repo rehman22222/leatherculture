@@ -40,7 +40,7 @@ module.exports = {
   ],
   body: `<p>A <strong>suede jacket in Pakistan</strong> can make a simple outfit feel considered without turning it into a costume. Brown works easily with black denim, cream chinos, charcoal trousers and plain knitwear. Before you buy one online, though, look past the colour. Fit, the exact material description, the lining and a realistic care routine matter much more than a dramatic product photo.</p>
 
-<p>This is especially useful for buyers searching for a <strong>brown suede jacket Pakistan</strong>, an <strong>original leather jacket</strong> or a <strong>pure leather type</strong>. Those are sensible searches, but they are not interchangeable product facts. Ask the seller to explain the outer material and finish clearly, then decide whether the jacket fits your daily routine in Karachi or elsewhere in Pakistan.</p>
+<p>This is especially useful for buyers searching for a <strong>brown suede jacket Pakistan</strong>, an <strong>original leather jacket</strong> or a <strong>pure leather type</strong>. Those are sensible searches, but they are not interchangeable product facts. Ask the seller to explain the outer material and finish clearly, then decide whether the jacket fits your daily routine in Karachi or elsewhere in Pakistan. If you are weighing suede against other finishes, <a href="/collections/leather-jackets">the leather jackets currently listed in Pakistan</a> show which colours and cuts are actually available.</p>
 
 <nav class="article-toc" aria-label="In this guide">
 <strong>In this guide</strong>
