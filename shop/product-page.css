@@ -95,7 +95,7 @@
 .product-info details p { color: #666; line-height: 1.7; }
 .product-help { display: inline-block; margin-top: 20px; color: inherit; font-size: 13px; }
 .product-help + .product-help { margin-left: 16px; }
-#product-stock, #product-message { font-size: 13px; }
+#product-size, #product-stock, #product-message { font-size: 13px; }
 #product-message:empty { display: none; }
 
 .product-related { margin-top: 72px; }

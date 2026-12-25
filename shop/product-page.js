@@ -7,6 +7,20 @@
   const cart = window.LeatherCultureCart;
   const select = document.getElementById("product-variant"), add = document.getElementById("product-add"), status = document.getElementById("product-message");
   const variants = data.product.variants.filter(v => v.enabled !== false);
+  /* lc:size-block:start */
+  // Mirrors lib/product-sizes.js so the hydrated page states exactly what the server rendered.
+  // Sizes come only from variant data: never hardcoded, never invented, never assumed in stock.
+  const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL", "4XL"];
+  const sizeRank = size => { const i = SIZE_ORDER.indexOf(String(size).toUpperCase()); return i < 0 ? SIZE_ORDER.length : i; };
+  const uniqueSizes = list => [...new Set(list.map(v => String(v.size).trim()))].sort((a, b) => sizeRank(a) - sizeRank(b) || String(a).localeCompare(String(b)));
+  function sizeLine() {
+    const sized = variants.filter(v => String(v.size || "").trim());
+    if (!sized.length) return "";
+    const inStock = uniqueSizes(sized.filter(v => Number(v.stock) > 0));
+    if (!inStock.length) { const listed = uniqueSizes(sized); return `Currently sold out. Listed ${listed.length === 1 ? "size" : "sizes"}: ${listed.join(", ")}`; }
+    return inStock.length === 1 ? `Available size: ${inStock[0]}` : `Available sizes: ${inStock.join(", ")}`;
+  }
+  /* lc:size-block:end */
   cart.configure({ checkout: data.checkout });
   const first = variants.find(v => Number(v.stock) > 0);
   if (first) select.value = first.id;
@@ -14,6 +28,9 @@
     const variant = variants.find(v => v.id === select.value);
     const stock = Number(variant?.stock) || 0;
     document.getElementById("product-stock").textContent = stock > 0 ? `${stock} available in this option` : "Currently sold out";
+    // Re-state size availability from the same data, so a stock change cannot leave a stale claim.
+    const sizeNode = document.getElementById("product-size"), line = sizeLine();
+    if (sizeNode) { if (line) sizeNode.textContent = line; else sizeNode.remove(); }
     add.disabled = stock < 1;
   }
   select.addEventListener("change", update);
