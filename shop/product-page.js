@@ -7,6 +7,12 @@
   const cart = window.LeatherCultureCart;
   const select = document.getElementById("product-variant"), add = document.getElementById("product-add"), status = document.getElementById("product-message");
   const variants = data.product.variants.filter(v => v.enabled !== false);
+  // Catalogue facts only. No customer field ever reaches an analytics call.
+  const analyticsLine = (variant, qty) => variant && ({
+    slug: data.product.slug, name: data.product.name, category: data.product.category,
+    variantId: variant.id, variantName: variant.name,
+    unitPrice: cart.parsePrice(data.product.price), qty
+  });
   /* lc:size-block:start */
   // Mirrors lib/product-sizes.js so the hydrated page states exactly what the server rendered.
   // Sizes come only from variant data: never hardcoded, never invented, never assumed in stock.
@@ -41,8 +47,11 @@
     if (count >= Number(variant.stock)) { status.textContent = "Your cart already contains the available quantity for this option."; return; }
     cart.add(data.product, variant, 1);
     status.textContent = "Added to your cart.";
+    // Only after the stock check passed and the line is in the cart.
+    window.LCAnalytics?.addToCart(analyticsLine(variant, 1));
   });
   update();
+  window.LCAnalytics?.viewItem(analyticsLine(variants.find(v => v.id === select.value) || variants[0], 1));
   // Static reviews are readable without JavaScript. Refresh both visible reviews and their schema
   // together so newly approved or hidden reviews are reflected without waiting for a rebuild.
   (async () => {

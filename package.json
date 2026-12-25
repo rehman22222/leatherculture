@@ -9,6 +9,9 @@
     "verify:seo": "node scripts/verify-seo.js",
     "verify:commerce": "node scripts/verify-commerce.js",
     "verify:homepage-pricing": "node scripts/verify-homepage-pricing.js",
+    "verify:product-sizes": "node scripts/verify-product-sizes.js",
+    "verify:product-copy": "node scripts/verify-product-copy.js",
+    "verify:analytics": "node scripts/verify-analytics-events.js",
     "catalog:five-jackets": "node scripts/keep-five-jackets.js"
   },
   "engines": {

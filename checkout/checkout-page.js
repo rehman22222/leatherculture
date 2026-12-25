@@ -99,6 +99,10 @@
     const form = root.querySelector("#checkout");
     form.addEventListener("input", () => {
       const data = Object.fromEntries(new FormData(form).entries());
+      // The delivery address is complete. Only the fact is recorded - never the values.
+      if (["name", "phone", "address", "city"].every((field) => String(data[field] || "").trim())) {
+        window.LCAnalytics?.addShippingInfo(Cart.read(), "Cash on delivery courier");
+      }
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
       } catch (error) {
@@ -120,6 +124,9 @@
       button.disabled = true;
       placingOrder = true;
       button.textContent = "Placing order…";
+      // Cash on delivery is the only method, so this records the terms the shopper accepted.
+      window.LCAnalytics?.addPaymentInfo(Cart.read(), "Cash on Delivery");
+      const orderedLines = Cart.read();
       try {
         const response = await fetch("/api/orders", {
           method: "POST",
@@ -129,6 +136,9 @@
         });
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.message || "Could not place the order. Please try again.");
+        // The server has accepted the order and issued an id. For cash on delivery this is an
+        // order PLACED, not money collected; see analytics.js and the reconciliation plan.
+        window.LCAnalytics?.purchase(payload.order, orderedLines);
         Cart.clear();
         try {
           localStorage.removeItem(DRAFT_KEY);
@@ -146,6 +156,8 @@
   }
 
   render();
+  // Once per page, after the checkout form has rendered against a non-empty cart.
+  window.LCAnalytics?.beginCheckout(Cart.read());
   fetch("/api/account/me", { credentials: "same-origin" })
     .then(response => response.ok ? response.json() : null)
     .then(data => { if (data?.customer) { accountCustomer = data.customer; render(); } })

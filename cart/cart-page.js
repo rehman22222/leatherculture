@@ -50,12 +50,17 @@
       const item = items.find((entry) => Cart.key(entry) === key);
       line.querySelector("[data-inc]").addEventListener("click", () => Cart.update(key, item.qty + 1));
       line.querySelector("[data-dec]").addEventListener("click", () => Cart.update(key, item.qty - 1));
-      line.querySelector("[data-remove]").addEventListener("click", () => Cart.remove(key));
+      line.querySelector("[data-remove]").addEventListener("click", () => {
+        window.LCAnalytics?.removeFromCart(item);
+        Cart.remove(key);
+      });
     });
   }
 
   Cart.onChange(render);
   render();
+  // Once per page, and only when the cart actually holds something.
+  window.LCAnalytics?.viewCart(Cart.read());
   // shipping rules / currency come from the store settings
   fetch(`${apiBase}/api/storefront/settings`, { credentials: "include" })
     .then((response) => (response.ok ? response.json() : null))
