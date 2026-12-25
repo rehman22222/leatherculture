@@ -1,5 +1,5 @@
 import { Fragment, forwardRef, type PointerEventHandler } from "react";
-import { HERO_THUMBS, HERO_WORDS, SITE } from "@/lib/data";
+import { HERO_INITIAL_FRAME, HERO_SIZES, HERO_THUMBS, HERO_WORDS, SITE } from "@/lib/data";
 
 type HeroProps = {
   onShop: () => void;
@@ -26,13 +26,19 @@ export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero({ onShop, o
               key={frame.src}
               data-m="flip"
               src={frame.src}
+              srcSet={frame.srcSet}
+              sizes={HERO_SIZES}
               alt={frame.label}
               width={1600}
               height={900}
-              sizes="100vw"
-              // These five frames are a single motion sequence. Keep each one decoded so the
-              // crossfade never pauses on the first photo while a visitor scrolls.
-              fetchPriority={i === 0 ? "high" : "low"}
+              // Opacity is deliberately left to the stylesheet and then to the motion engine.
+              // On its first tick the engine calls sizeToCover() on the frame it shows, which
+              // sets inline width/height - a layout change, not a transform. Painting the
+              // preloaded frame here made that pre-existing resize happen to an already-painted
+              // image and cost 0.5 CLS, so the frame the engine reveals must still start hidden.
+              // These frames are a single motion sequence. Keep each one decoded so the
+              // crossfade never pauses on one photo while a visitor scrolls.
+              fetchPriority={i === HERO_INITIAL_FRAME ? "high" : "low"}
               loading="eager"
               decoding="async"
             />
@@ -62,7 +68,7 @@ export const Hero = forwardRef<HTMLElement, HeroProps>(function Hero({ onShop, o
         <div data-m="hThumbs" className="hero-thumbs">
           {HERO_THUMBS.map((thumb, i) => (
             <button type="button" key={thumb.src} className={`hero-thumb${activeFrame === i ? " is-active" : ""}`} onClick={() => onSelectFrame(i)} aria-label={`Show ${thumb.label}`} aria-pressed={activeFrame === i}>
-              <img src={thumb.src} alt={thumb.label} width={140} height={112} loading="lazy" decoding="async" />
+              <img src={thumb.src} srcSet={thumb.srcSet} sizes={HERO_SIZES} alt="" width={140} height={112} loading="lazy" decoding="async" />
               <span>{thumb.label}</span>
             </button>
           ))}

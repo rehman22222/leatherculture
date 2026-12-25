@@ -88,7 +88,16 @@ textarea { min-height: 90px; resize: vertical; }
 
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; }
-  .site-header nav { gap: 14px; font-size: 14px; }
+  /* The account pill cannot shrink (flex:0 0 auto, min-width:max-content) and
+     cannot wrap its label (white-space:nowrap), so the header row needs 444px.
+     Below that the row used to overflow the viewport and clip the pill's right
+     edge. Wrapping the row keeps the whole button visible and clickable; the
+     single-row desktop layout above this breakpoint is untouched. */
+  /* The account pill is injected by store-override.js after first paint. Once the
+     row can wrap, that injection would grow the header and push main down, so the
+     two-row height is reserved up front and nothing below the header moves. */
+  .site-header { flex-wrap: wrap; row-gap: 12px; align-content: center; min-height: 130px; box-sizing: border-box; }
+  .site-header nav { gap: 14px; font-size: 14px; flex-wrap: wrap; row-gap: 10px; }
   .line { grid-template-columns: 68px 1fr; }
   .line img { width: 68px; height: 82px; }
   .line .price { grid-column: 2; text-align: left; }

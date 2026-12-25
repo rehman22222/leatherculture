@@ -10,6 +10,7 @@ const { createMailer } = require("./lib/mailer");
 const { renderBlogPost } = require("./lib/blog-renderer");
 const { resolvePublishedArticle, resolvePublishedArticles } = require("./lib/published-blog-content");
 const { clarifyPublicStoreClaims } = require("./lib/public-store-claims");
+const { publicProduct, publicSettingsPayload } = require("./lib/public-product-fields");
 const staticBlogOverrides = require("./content/static-blog-overrides");
 const { renderPolicyPage, policyPaths } = require("./lib/policy-pages");
 const { CATEGORY_CATALOG, normalizeStoreCategories, categoryIsIndexable } = require("./lib/category-catalog");
@@ -2122,7 +2123,7 @@ async function requestHandler(req, res) {
       const settings = await readSettings();
       // Admin must receive the unmodified records for safe whole-settings edits.
       if (isAdmin(req)) return writeJson(res, 200, settings);
-      const result = clarifyPublicStoreClaims(settings);
+      const result = publicSettingsPayload(clarifyPublicStoreClaims(settings));
       const candidates = new Set([...(settings.blogPosts || []).filter(item => item.status === "published").map(item => item.slug), ...staticBlogOverrides]);
       const conflicts = [];
       result.blogPosts = [];
@@ -2165,7 +2166,7 @@ async function requestHandler(req, res) {
 
     if (url.pathname === "/api/storefront/products" && req.method === "GET") {
       await ensureDbReady();
-      return writeJson(res, 200, await publicRecords("products", { enabled: { $ne: false } }));
+      return writeJson(res, 200, (await publicRecords("products", { enabled: { $ne: false } })).map(publicProduct));
     }
 
     if (url.pathname === "/api/storefront/categories" && req.method === "GET") {
@@ -2236,7 +2237,7 @@ async function requestHandler(req, res) {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "referrer-policy": "strict-origin-when-cross-origin" });
         const settings = await readSettings();
         settings.productReviews = (await collections.reviews.find({ status: "approved", verified: true, productSlug: slug }).sort({ createdAt: -1 }).toArray()).map(storefrontReview);
-        res.end(renderProductPage(publicRecord(product), settings, req));
+        res.end(renderProductPage(publicProduct(publicRecord(product)), settings, req));
         return;
       }
       // Retired source templates must never make an unavailable product page

@@ -23,6 +23,9 @@
   object-fit: cover; transform: translate3d(-50%, -50%, 0); transform-origin: 50% 50%; opacity: 0;
   transition: opacity 360ms cubic-bezier(.22,.8,.24,1);
 }
+/* The engine reveals HERO_INITIAL_FRAME on its first tick and resizes it with
+   sizeToCover(); that resize must not happen to an already-painted image, so the
+   frame painted before the engine runs stays this (still unloaded) one. */
 .hero-frame img:first-child { opacity: 1; }
 .hero-shade {
   position: absolute; inset: 0;

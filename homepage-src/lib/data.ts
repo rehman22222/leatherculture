@@ -33,7 +33,15 @@ export const HERO_FRAMES: { src: string; alt: string }[] = [
   { src: `${I}Uv4VM4rvpvfRnmB5e1YXaDJXQ-8f307ce1.webp`, alt: "" }
 ];
 
-export const HERO_THUMBS: { src: string; label: string; active?: boolean }[] = [
+// The hero frames are full-bleed, so on a phone the 1600w original is far
+// larger than the device needs. Every frame has a 1080w variant beside it;
+// `sizes` resolves to 1080w on phones and 1600w on desktop. The thumbnails
+// below the hero deliberately reuse the same srcSet/sizes so they always
+// resolve to the URL the frame already fetched instead of adding a download.
+export const HERO_SIZES = "(max-width: 900px) 540px, max(100vw, 100vh)";
+const heroSrcSet = (id: string) => `${I}${id}-1080.webp 1080w, ${I}${id}.webp 1600w`;
+
+export const HERO_THUMBS: { src: string; srcSet: string; label: string; active?: boolean }[] = [
   ["Or4CSjqekPU2Ug6V0zSDTbgtg-f50a0e76", "Jackets"],
   ["YI6OX1Ix0QFPJHufS272fscYaI-5b149320", "New arrivals"],
   ["HaLbFMQL3UBYnLDE5V1KjUjLbU-71889a3f", "Premium leather"],
@@ -41,7 +49,11 @@ export const HERO_THUMBS: { src: string; label: string; active?: boolean }[] = [
   ["UqbagK5Zf6G91yyijIvdScOQDI-6c06c0de", "Everyday wear"],
   ["7dwU69CcPP5QPRAcGcQvWaJXm3c-6f65afbb", "Signature"],
   ["xXRw7s77WdhR0P4zOTGGkDW2qs-8830e3a5", "Limited"]
-].map(([id, label], i) => ({ src: `${I}${id}.webp`, label, active: i === 3 }));
+].map(([id, label], i) => ({ src: `${I}${id}.webp`, srcSet: heroSrcSet(id), label, active: i === 3 }));
+
+// The frame the motion engine shows on its first tick. Server HTML, the first
+// React render and the preload all key off this one value so they cannot drift.
+export const HERO_INITIAL_FRAME = Math.max(0, HERO_THUMBS.findIndex(frame => frame.active));
 
 export const HERO_WORDS = ["Premium", "leather", "jackets", "for", "modern", "living"];
 

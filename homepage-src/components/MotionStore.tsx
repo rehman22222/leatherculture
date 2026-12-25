@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
-import { CART_KEY, PRODUCTS, REEL, SITE, type Product } from "@/lib/data";
+import { CART_KEY, HERO_INITIAL_FRAME, PRODUCTS, REEL, SITE, type Product } from "@/lib/data";
 import { fetchCataloguePrices, type CataloguePrices } from "@/lib/catalogue";
 import { Engine } from "@/lib/engine";
 import { ease, lerp, wrap } from "@/lib/math";
@@ -50,11 +50,11 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   const ringSwipe = useRef({ id: -1, x: 0, y: 0, lastX: 0, startAngle: 0, spinning: false, offset: 0, target: 0, velocity: 0 });
   const ringDragged = useRef(false);
   const railSwipe = useRef({ id: -1, x: 0, y: 0, start: 0, swiping: false });
-  const heroSelection = useRef({ frame: 3 });
+  const heroSelection = useRef({ frame: HERO_INITIAL_FRAME });
   const reviewCarousel = useRef({ id: -1, x: 0, y: 0, lastX: 0, start: 0, dragging: false, position: 0, target: 0, velocity: 0 });
 
   const [dark, setDark] = useState(true);
-  const [heroFrame, setHeroFrame] = useState(3);
+  const [heroFrame, setHeroFrame] = useState(HERO_INITIAL_FRAME);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState(0);

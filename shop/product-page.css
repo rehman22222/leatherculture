@@ -11,7 +11,10 @@
 
 .product-breadcrumb {
   margin: 0 0 32px;
-  color: #777;
+  /* #777 on the #fafafa page background is 4.29:1, below the WCAG AA 4.5:1
+     minimum for normal-sized text. The theme's existing muted token is
+     5.11:1 and keeps the same visual weight. */
+  color: var(--muted, #6b6b6b);
   font-size: 13px;
 }
 
