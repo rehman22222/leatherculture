@@ -60,11 +60,18 @@ export function heroTick(onDark: (dark: boolean) => void, selection?: { current:
       if (frame) {
         const cw = W < 760 ? W * 0.62 : Math.min(W * 0.25, 390), ch = cw * 1.32;
         const r = lerpRect({ x: 0, y: 0, w: W, h: H, r: 0 }, { x: (W - cw) / 2, y: (H - ch) / 2, w: cw, h: ch, r: 14 }, s1);
-        const steps = 18, ph = w * steps;
+        // A phone gets a calmer walk: eight hops instead of eighteen, and a third of the lift.
+        // The same card crosses the same scene, it just stops reading as a long bounce on a
+        // small screen, where the hero also scrolls past in far less height (see hero.css).
+        const compact = W < 760;
+        const steps = compact ? 8 : 18, ph = w * steps;
         let bob = 0, rot = 0, dx = 0;
         if (w > 0) {
           dx = (W / 2 + cw / 2 + 40) * (lively ? Math.pow(w, 1.15) : w);
-          if (lively) { bob = -Math.abs(Math.sin(ph * Math.PI)) * 18; rot = Math.sin(ph * Math.PI) * 1.2; }
+          if (lively) {
+            bob = -Math.abs(Math.sin(ph * Math.PI)) * (compact ? 6 : 18);
+            rot = Math.sin(ph * Math.PI) * (compact ? 0.45 : 1.2);
+          }
         }
         const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
         // rotate about the card's centre, as the prototype's frame did

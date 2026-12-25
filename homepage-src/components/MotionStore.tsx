@@ -467,9 +467,14 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     const video = root.querySelector<HTMLVideoElement>('[data-m="bandVid"]');
     const mobileVideo = window.matchMedia("(max-width: 809px)").matches;
     let videoInView = false;
+    // On a phone the reel runs at 3x, so the loop reads as a quick glance rather than
+    // something to sit through. playbackRate is reset by load() and by a source change, so it
+    // is set on every play attempt rather than once.
+    const videoRate = mobileVideo ? 3 : 1;
     const playVideo = () => {
       if (!video || !videoInView || video.dataset.paused === "1") return;
       video.muted = true;
+      if (video.playbackRate !== videoRate) video.playbackRate = videoRate;
       video.play().catch(() => { /* iOS will retry on canplay or the next intersection */ });
     };
     if (video && mobileVideo) {
