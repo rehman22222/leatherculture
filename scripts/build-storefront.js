@@ -10,7 +10,7 @@ const { renderCategoryPage, categoryDirectory, categoryStyles } = require("../li
 const { normalizeStoreCategories, categoryIsIndexable, productsForCategory } = require("../lib/category-catalog");
 const { shippingDetails, returnPolicy } = require("../shop/commerce-schema");
 const { sourcesFor } = require("../lib/citations");
-const { publicProducts, publicCheckout } = require("../lib/public-product-fields");
+const { publicProducts, publicCheckout, storefrontBlogPosts } = require("../lib/public-product-fields");
 const { socialWidget } = require("../lib/social-links");
 const { siteFooterParts } = require("../lib/site-footer");
 const { prepareStorefrontOutput } = require("../lib/development-output");
@@ -729,7 +729,7 @@ function pageSettingsSnapshot(settings, pathname) {
   return {
     ...settings,
     content: { ...settings.content, groups },
-    blogPosts: (settings.blogPosts || []).map(({ body, sources, ...post }) => post),
+    blogPosts: storefrontBlogPosts(settings.blogPosts || []),
     products: publicProducts(settings.products || []),
     checkout: publicCheckout(settings.checkout || {})
   };

@@ -9,6 +9,9 @@ const {
   INTERNAL_CHECKOUT_FIELDS,
   publicProduct,
   publicCheckout,
+  STOREFRONT_OMITTED_BLOG_FIELDS,
+  storefrontBlogPost,
+  storefrontBlogPosts,
   publicSettingsPayload
 } = require("../lib/public-product-fields");
 
@@ -110,6 +113,51 @@ else fail("admin no longer receives unmodified settings");
 const renderer = fs.readFileSync(path.join(__dirname, "..", "lib", "product-renderer.js"), "utf8");
 if (/lc-product-data[\s\S]{0,160}?publicProduct\(product\)/.test(renderer)) pass("lc-product-data sanitises the product");
 else fail("lc-product-data no longer sanitises the product");
+
+// 6. The public settings response must carry blog metadata without the article bodies.
+// These are not secrets — /api/storefront/blogs and every article page still publish them —
+// but they are 460 KB of a 553 KB payload that no storefront surface reads from settings.
+const blogBefore = failures;
+const sampleArticle = { slug: "a-guide", status: "published", title: "A guide", metaTitle: "A guide | Brand",
+  metaDescription: "desc", excerpt: "short", keywords: "k", canonicalPath: "/blog/a-guide",
+  coverImage: "/x.webp", coverAlt: "alt", body: "<p>long article</p>", sources: [{ url: "https://example.test" }] };
+const trimmed = storefrontBlogPost(sampleArticle);
+for (const field of STOREFRONT_OMITTED_BLOG_FIELDS) {
+  if (trimmed[field] === undefined) pass(`storefrontBlogPost drops ${field}`);
+  else fail(`storefrontBlogPost kept ${field}`);
+}
+for (const field of ["slug", "status", "title", "metaTitle", "metaDescription", "excerpt", "keywords", "canonicalPath", "coverImage", "coverAlt"]) {
+  if (trimmed[field] === sampleArticle[field]) pass(`storefrontBlogPost keeps ${field}`);
+  else fail(`storefrontBlogPost lost the storefront field ${field}`);
+}
+if (sampleArticle.body && sampleArticle.sources) pass("storefrontBlogPost does not mutate its input");
+else fail("storefrontBlogPost mutated its input");
+if (storefrontBlogPosts([sampleArticle]).every(post => post.body === undefined)) pass("storefrontBlogPosts maps the whole list");
+else fail("storefrontBlogPosts left a body in the list");
+if (publicSettingsPayload({ blogPosts: [sampleArticle] }).blogPosts[0].body === undefined) pass("publicSettingsPayload trims blogPosts");
+else fail("publicSettingsPayload left a blog body in place");
+if (/result\.blogPosts\.push\(storefrontBlogPost\(post\)\)/.test(server)) pass("/api/storefront/settings trims each article");
+else fail("/api/storefront/settings no longer trims the articles");
+const buildStorefront = fs.readFileSync(path.join(__dirname, "build-storefront.js"), "utf8");
+if (/blogPosts: storefrontBlogPosts\(/.test(buildStorefront)) pass("lc-build-settings snapshot trims blogPosts through the shared rule");
+else fail("lc-build-settings snapshot no longer uses the shared blog rule");
+// /api/storefront/blogs must keep serving full articles: the static build depends on it.
+if (/storefront\/blogs[\s\S]{0,200}?resolvePublishedArticles\(/.test(server)) pass("/api/storefront/blogs still serves full articles");
+else fail("/api/storefront/blogs no longer serves full articles");
+// The baked-in snapshot in the built pages must not carry article bodies either.
+let snapshotChecked = 0;
+for (const file of textFiles.filter(name => /index\.html$/.test(name))) {
+  const html = fs.readFileSync(file, "utf8");
+  const match = html.match(/<script[^>]+id="lc-build-settings"[^>]*>([\s\S]*?)<\/script>/);
+  if (!match) continue;
+  snapshotChecked += 1;
+  let snapshot;
+  try { snapshot = JSON.parse(match[1]); } catch (error) { fail(`lc-build-settings is not valid JSON in ${path.relative(DIST, file)}`); continue; }
+  const carried = (snapshot.blogPosts || []).filter(post => post.body !== undefined || post.sources !== undefined);
+  if (carried.length) fail(`${path.relative(DIST, file)} embeds ${carried.length} blog article bodies`);
+}
+if (snapshotChecked && failures === blogBefore) pass(`${snapshotChecked} embedded lc-build-settings snapshots carry blog metadata only`);
+else if (!snapshotChecked) fail("no lc-build-settings snapshot found to check");
 
 console.log(failures ? `\n${failures} failure(s)` : "\nverify-internal-fields: PASS");
 process.exit(failures ? 1 : 0);

@@ -46,7 +46,25 @@ async function main() {
     const publicSettings = await publicSettingsResponse.json();
     assert.equal(publicSettings.blogPosts.length, 34, 'settings must use corrected public articles');
     assert(!JSON.stringify(publicSettings).includes('Everything we make is genuine leather, cut and finished by hand'), 'old body claim must not appear in public settings');
-    for (const post of apiPosts) assert.equal(publicSettings.blogPosts.find(item => item.slug === post.slug)?.body, post.body, `API bodies ${post.slug}`);
+    // The settings endpoint carries article metadata only: bodies and sources are 460 KB of a
+    // 553 KB payload and no storefront surface reads them from here. /api/storefront/blogs, which
+    // the static build uses, still serves the full corrected articles.
+    for (const post of publicSettings.blogPosts) {
+      assert.equal(post.body, undefined, `settings must not carry the body of ${post.slug}`);
+      assert.equal(post.sources, undefined, `settings must not carry the sources of ${post.slug}`);
+    }
+    for (const field of ['slug', 'status', 'title', 'metaTitle', 'metaDescription', 'excerpt', 'keywords', 'canonicalPath', 'coverImage', 'coverAlt']) {
+      const carried = publicSettings.blogPosts.filter(post => post[field] !== undefined).length;
+      assert(carried > 0, `settings must keep the storefront field ${field}`);
+    }
+    for (const post of apiPosts) {
+      const listed = publicSettings.blogPosts.find(item => item.slug === post.slug);
+      assert(listed, `settings must list ${post.slug}`);
+      assert.equal(listed.title, post.title, `API title ${post.slug}`);
+      assert.equal(listed.metaDescription, post.metaDescription, `API metaDescription ${post.slug}`);
+      assert(typeof post.body === 'string' && post.body.length > 0, `blogs API must still serve the body of ${post.slug}`);
+    }
+    assert(Buffer.byteLength(JSON.stringify(publicSettings)) < 200000, 'public settings payload must stay small');
     const { resolvePublishedArticles } = require('../lib/published-blog-content');
     assert.deepEqual(resolvePublishedArticles(apiPosts).map(p => [p.slug, p.body]), apiPosts.map(p => [p.slug, p.body]), 'corrected API records must be idempotent for the static build');
     for (const url of paths) {

@@ -10,7 +10,7 @@ const { createMailer } = require("./lib/mailer");
 const { renderBlogPost } = require("./lib/blog-renderer");
 const { resolvePublishedArticle, resolvePublishedArticles } = require("./lib/published-blog-content");
 const { clarifyPublicStoreClaims } = require("./lib/public-store-claims");
-const { publicProduct, publicSettingsPayload } = require("./lib/public-product-fields");
+const { publicProduct, publicSettingsPayload, storefrontBlogPost } = require("./lib/public-product-fields");
 const staticBlogOverrides = require("./content/static-blog-overrides");
 const { renderPolicyPage, policyPaths } = require("./lib/policy-pages");
 const { CATEGORY_CATALOG, normalizeStoreCategories, categoryIsIndexable } = require("./lib/category-catalog");
@@ -2128,7 +2128,9 @@ async function requestHandler(req, res) {
       const conflicts = [];
       result.blogPosts = [];
       for (const slug of candidates) {
-        try { const post = resolvePublishedArticle(settings.blogPosts || [], slug); if (post) result.blogPosts.push(post); }
+        // The storefront only needs article metadata here; full bodies stay on
+        // /api/storefront/blogs and on each article page.
+        try { const post = resolvePublishedArticle(settings.blogPosts || [], slug); if (post) result.blogPosts.push(storefrontBlogPost(post)); }
         catch (error) { conflicts.push(slug); console.error(`Public blog ${slug} excluded due to conflict: ${error.message}`); }
       }
       if (conflicts.length) res.setHeader("x-lc-blog-conflicts", conflicts.join(","));
