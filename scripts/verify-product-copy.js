@@ -38,8 +38,13 @@ else console.log("ok    no policy value hardcoded in the summary");
 // Product search snippets must not claim plural sizes while the catalogue lists one per product.
 const { productSearchMetadata } = require("../lib/search-console-seo");
 for (const [slug, [title, description]] of Object.entries(productSearchMetadata)) {
-  const bad = /available sizes|choose your size|select your size|pick your size/i.exec(`${title} ${description}`);
-  if (bad) { failures++; console.log(`FAIL  productSearchMetadata.${slug} claims a size choice: "${bad[0]}"`); }
+  const text = `${title} ${description}`;
+  const choice = /available sizes|choose your size|select your size|pick your size/i.exec(text);
+  if (choice) { failures++; console.log(`FAIL  productSearchMetadata.${slug} claims a size choice: "${choice[0]}"`); }
+  // Static snippets cannot track the catalogue, so they must not name a specific size or price:
+  // either would go silently stale the moment a variant or price changes.
+  const literal = /\b(?:size|sizes)\s+(?:XX?S|S|M|L|XX?L|[0-9]{1,2})\b|Rs\s?[0-9]/i.exec(text);
+  if (literal) { failures++; console.log(`FAIL  productSearchMetadata.${slug} hardcodes a volatile value: "${literal[0]}" - it will go stale when the catalogue changes`); }
 }
 console.log(`ok    ${Object.keys(productSearchMetadata).length} product snippets make no size-choice claim`);
 
