@@ -8,7 +8,10 @@ export const Band = forwardRef<HTMLElement, { playing: boolean; onToggle: () => 
     <section ref={ref} className="band" data-screen-label="03 Brand story">
       <div className="band-sticky">
         <div data-m="bandFrame" className="band-frame">
-          <video data-m="bandVid" className="band-vid" src={REEL.src} poster={REEL.poster} muted loop playsInline preload="none" aria-hidden="true" />
+          {/* The poster is attached by MotionStore when this section nears the viewport: the band is the
+          third screen, and its 31 KB poster competed with the hero on the initial load. .band-frame
+          carries the same #2a2622 backdrop meanwhile, so nothing flashes white. */}
+        <video data-m="bandVid" className="band-vid" src={REEL.src} data-poster={REEL.poster} muted loop playsInline preload="none" aria-hidden="true" />
           <div data-m="bandShade" className="band-shade" />
         </div>
         <div className="band-copy">

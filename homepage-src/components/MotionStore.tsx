@@ -479,6 +479,23 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     const retryVideo = () => playVideo();
     video?.addEventListener("canplay", retryVideo);
     video?.addEventListener("loadeddata", retryVideo);
+    // Attach the poster a screen early, so it is ready before the band is reached but never
+    // competes with the hero's LCP image. Browsers without IntersectionObserver get it at once.
+    let pio: IntersectionObserver | null = null;
+    const attachPoster = () => {
+      if (!video) return;
+      const poster = video.dataset.poster;
+      if (poster && !video.getAttribute("poster")) video.setAttribute("poster", poster);
+      pio?.disconnect();
+      pio = null;
+    };
+    if (video && "IntersectionObserver" in window) {
+      pio = new IntersectionObserver(([en]) => { if (en.isIntersecting) attachPoster(); }, { rootMargin: "800px 0px" });
+      pio.observe(video);
+    } else {
+      attachPoster();
+    }
+
     let vio: IntersectionObserver | null = null;
     if (video && "IntersectionObserver" in window) {
       vio = new IntersectionObserver(([en]) => {
@@ -494,6 +511,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       stopLinks();
       io?.disconnect();
       vio?.disconnect();
+      pio?.disconnect();
       video?.removeEventListener("canplay", retryVideo);
       video?.removeEventListener("loadeddata", retryVideo);
       engineRef.current = null;

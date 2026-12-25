@@ -561,7 +561,12 @@
     const favicon = "/assets/brand/leather-culture-mark.png";
     updateHeaderContrast();
     document.querySelectorAll("link[rel='icon'], link[rel='shortcut icon']").forEach((link) => {
+      // Leave a small .ico alone: repointing it at the 512x512 brand mark made every page
+      // download 35 KB for a 16px tab icon, and left a wrong sizes="16x16" behind.
+      if (/\.ico(\?|$)/i.test(link.getAttribute("href") || "")) return;
       link.setAttribute("href", favicon);
+      link.setAttribute("type", "image/png");
+      link.setAttribute("sizes", "512x512");
       link.removeAttribute("media");
     });
     document.querySelectorAll("link[rel='apple-touch-icon']").forEach((link) => {

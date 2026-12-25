@@ -29,7 +29,9 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: ["/assets/cdn/images/g813yVl0fq2gEobS7kOZx537SY-c7c1d86f.webp"]
   },
-  icons: { icon: `${SITE_URL}/assets/brand/leather-culture-mark.png` }
+  // The brand mark is a 512x512 PNG. Declaring its real size lets a browser choose the 2.9 KB
+  // favicon.ico for a 16-32px tab instead of downloading 35 KB, without dropping the large icon.
+  icons: { icon: [{ url: `${SITE_URL}/assets/brand/leather-culture-mark.png`, sizes: "512x512", type: "image/png" }] }
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
