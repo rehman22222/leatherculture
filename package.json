@@ -12,6 +12,7 @@
     "verify:product-sizes": "node scripts/verify-product-sizes.js",
     "verify:product-copy": "node scripts/verify-product-copy.js",
     "verify:analytics": "node scripts/verify-analytics-events.js",
+    "test:brevo": "node scripts/test-brevo-transport.js",
     "catalog:five-jackets": "node scripts/keep-five-jackets.js"
   },
   "engines": {
