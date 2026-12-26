@@ -24,9 +24,13 @@
 }
 .hero-frame img {
   position: absolute; left: 50%; top: 50%; width: max(100vw, 100vh); height: max(100vw, 100vh);
-  object-fit: cover; transform: translate3d(-50%, -50%, 0); transform-origin: 50% 50%; opacity: 0;
-  transition: opacity 360ms cubic-bezier(.22,.8,.24,1);
+  object-fit: cover; transform: translate3d(-50%, -50%, 0) scale(1); transform-origin: 50% 50%; opacity: 0;
+  /* The photo on screen drifts in very slowly over its five seconds, so a still hero still
+     breathes. The transform transition is long and the opacity one short, which is what makes
+     the outgoing photo cut away while the incoming one keeps drifting. */
+  transition: opacity 360ms cubic-bezier(.22,.8,.24,1), transform 7s linear;
 }
+.hero-frame img.is-showing { transform: translate3d(-50%, -50%, 0) scale(1.06); }
 /* The engine reveals HERO_INITIAL_FRAME on its first tick and resizes it with
    sizeToCover(); that resize must not happen to an already-painted image, so the
    frame painted before the engine runs stays this (still unloaded) one. */
@@ -76,6 +80,13 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 .hero-thumb.is-active span { opacity: 1; }
+/* A line across the active thumbnail, filling over the five seconds before the photo
+   changes, so the rotation reads as deliberate rather than as the page moving on its own. */
+.hero-thumb.is-active::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; background: #fff;
+  animation: hero-thumb-progress 5s linear forwards;
+}
+@keyframes hero-thumb-progress { from { width: 0; } to { width: 100%; } }
 
 .hero-cap { position: absolute; opacity: 0; pointer-events: none; will-change: transform, opacity; }
 .hero-cap-a { left: max(20px, calc(50% - 560px)); bottom: 9vh; }
@@ -109,4 +120,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hero h1 span, .hero-thumbs, .hero-cap { will-change: auto; }
   .hero-frame img { transition: none; }
+  .hero-frame img.is-showing { transform: translate3d(-50%, -50%, 0); }
+  .hero-thumb.is-active::after { animation: none; width: 100%; }
 }

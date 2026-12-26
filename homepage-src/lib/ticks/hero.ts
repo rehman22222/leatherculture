@@ -32,7 +32,13 @@ export function heroTick(onDark: (dark: boolean) => void, selection?: { current:
       const active = (((selection?.current.frame ?? 0) % count) + count) % count;
       // Written every frame rather than on change: React re-renders replace these elements and
       // the engine re-queries them, which would otherwise leave the new nodes at CSS opacity.
-      frames.forEach((img, i) => { (img as HTMLElement).style.opacity = i === active ? "1" : "0"; });
+      frames.forEach((img, i) => {
+        const on = i === active;
+        (img as HTMLElement).style.opacity = on ? "1" : "0";
+        // The class, not an inline transform, so the slow drift restarts cleanly each time a
+        // photo comes round again: removing it snaps the scale back while the photo is hidden.
+        img.classList.toggle("is-showing", on);
+      });
     }
   };
 }

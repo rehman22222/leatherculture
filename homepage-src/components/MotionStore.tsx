@@ -506,6 +506,21 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     video?.addEventListener("ended", restart);
     video?.addEventListener("canplay", retryVideo);
     video?.addEventListener("loadeddata", retryVideo);
+    // iOS refuses muted autoplay outright in Low Power Mode, and will not say so: the reel
+    // just sits on its poster behind the system's play triangle. A user gesture lifts that
+    // ban, so the first touch or key anywhere on the page is used to start it, once.
+    const startOnGesture = () => {
+      if (video && video.paused) { video.muted = true; playVideo(); }
+      if (!video || !video.paused) dropGesture();
+    };
+    const dropGesture = () => {
+      removeEventListener("touchstart", startOnGesture);
+      removeEventListener("pointerdown", startOnGesture);
+      removeEventListener("keydown", startOnGesture);
+    };
+    addEventListener("touchstart", startOnGesture, { passive: true });
+    addEventListener("pointerdown", startOnGesture, { passive: true });
+    addEventListener("keydown", startOnGesture);
     // Attach the poster a screen early, so it is ready before the band is reached but never
     // competes with the hero's LCP image. Browsers without IntersectionObserver get it at once.
     let pio: IntersectionObserver | null = null;
@@ -547,6 +562,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       video?.removeEventListener("loadedmetadata", seekToStart);
       video?.removeEventListener("timeupdate", seekToStart);
       video?.removeEventListener("ended", restart);
+      dropGesture();
       engineRef.current = null;
       document.documentElement.style.overflow = "";
     };
