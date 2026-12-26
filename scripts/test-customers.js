@@ -115,7 +115,26 @@ async function main() {
   assert.equal(burst.filter(result => result.status === "fulfilled").length, 8);
   assert(burst.filter(result => result.status === "rejected").every(result => result.reason.status === 503));
   assert(await hashPassword("A-password-after-the-burst"));
-  console.log("Customer tests passed: signup, hashing, cookies, CSRF, ownership, OTP attempts/expiry/replay/cooldown, guest orders, pagination, single-use reset, session revocation and rate limits.");
+  // The admin resend: it reaches the same send as the customer's own button, refuses an unknown
+  // id, says nothing new about an address already verified, and never hands back the code.
+  const pending = await request("register", { name: "Never Confirmed", email: "pending@example.com", password: "Strong-test-password-1" });
+  assert.equal(pending.status, 201);
+  const pendingRow = collections.customers.rows.find(row => row.email === "pending@example.com");
+  await collections.customers.updateOne({ id: pendingRow.id }, { $unset: { verification: "" } });
+  const before = emails.length;
+  const resent = await accounts.resendVerification(pendingRow.id);
+  assert.equal(resent.sent, true);
+  assert.equal(resent.email, "pending@example.com");
+  assert.equal(emails.length, before + 1);
+  assert.equal(emails.at(-1).template, "account_verify");
+  assert(!("accountCode" in resent));
+  await assert.rejects(() => accounts.resendVerification("no-such-customer"), error => error.status === 404);
+  await collections.customers.updateOne({ id: pendingRow.id }, { $set: { emailVerified: true } });
+  const already = await accounts.resendVerification(pendingRow.id);
+  assert.equal(already.sent, false);
+  assert.equal(already.reason, "already-verified");
+  assert.equal(emails.length, before + 1);
+  console.log("Customer tests passed: signup, hashing, cookies, CSRF, ownership, OTP attempts/expiry/replay/cooldown, guest orders, pagination, single-use reset, session revocation, rate limits and the admin resend.");
 }
 module.exports = { MemoryCollection };
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

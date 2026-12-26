@@ -1053,10 +1053,25 @@ function renderCustomers() {
       .catch(error => { customerAccountsList = []; showToast(error.message); render(); });
     return '<div class="empty">Loading customer accounts…</div>';
   }
-  return `<div class="list-head"><p>${customerAccountsList.length} customer accounts</p><button class="secondary" type="button" data-refresh-customers>Refresh</button></div><div class="card table-card"><table><thead><tr><th>Name</th><th>Email</th><th>Verified</th><th>Phone</th><th>City</th></tr></thead><tbody>${customerAccountsList.map(customer => `<tr><td>${escapeHtml(customer.name)}</td><td>${escapeHtml(customer.email)}</td><td>${customer.emailVerified ? "Yes" : "Pending"}</td><td>${escapeHtml(customer.phone || "—")}</td><td>${escapeHtml(customer.city || "—")}</td></tr>`).join("") || '<tr><td colspan="5">No customer accounts yet.</td></tr>'}</tbody></table></div>`;
+  return `<div class="list-head"><p>${customerAccountsList.length} customer accounts</p><button class="secondary" type="button" data-refresh-customers>Refresh</button></div><div class="card table-card"><table><thead><tr><th>Name</th><th>Email</th><th>Verified</th><th>Phone</th><th>City</th><th></th></tr></thead><tbody>${customerAccountsList.map(customer => `<tr><td>${escapeHtml(customer.name)}</td><td>${escapeHtml(customer.email)}</td><td>${customer.emailVerified ? "Yes" : "Pending"}</td><td>${escapeHtml(customer.phone || "—")}</td><td>${escapeHtml(customer.city || "—")}</td><td style="text-align:right">${customer.emailVerified ? "" : `<button class="secondary" type="button" data-resend-verify="${escapeHtml(customer.id)}">Resend code</button>`}</td></tr>`).join("") || '<tr><td colspan="6">No customer accounts yet.</td></tr>'}</tbody></table></div>`;
 }
 document.addEventListener("click", event => {
   if (event.target.closest("[data-refresh-customers]")) { customerAccountsList = null; render(); }
+  const resend = event.target.closest("[data-resend-verify]");
+  if (resend) {
+    // The button stays disabled until the server answers, so a double click cannot queue two codes.
+    const label = resend.textContent;
+    resend.disabled = true;
+    resend.textContent = "Sending…";
+    fetch(apiUrl(`/api/admin/customers/${encodeURIComponent(resend.getAttribute("data-resend-verify"))}/resend-verification`), { method: "POST", credentials: "include" })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || "Could not send the code.");
+        showToast(data.message || "A new code is on its way.");
+      })
+      .catch(error => showToast(error.message))
+      .finally(() => { resend.disabled = false; resend.textContent = label; });
+  }
 });
 
 const routes = {

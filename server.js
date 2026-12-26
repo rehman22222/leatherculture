@@ -2303,6 +2303,20 @@ async function requestHandler(req, res) {
       return writeJson(res, 200, customers.map(({ _id, ...customer }) => customer));
     }
 
+    const customerResend = url.pathname.match(/^\/api\/admin\/customers\/([A-Za-z0-9-]+)\/resend-verification$/);
+    if (customerResend && req.method === "POST") {
+      await ensureDbReady();
+      if (!isAdmin(req)) return writeJson(res, 401, { message: "Please login again" });
+      try {
+        const result = await customerAccounts.resendVerification(customerResend[1]);
+        if (result.reason === "already-verified") return writeJson(res, 200, { ok: true, message: "That address is already verified." });
+        if (!result.sent) return writeJson(res, 503, { message: "Email delivery is switched off, so no code was sent." });
+        return writeJson(res, 200, { ok: true, message: `A new code is on its way to ${result.email}.` });
+      } catch (error) {
+        return writeJson(res, error.status || 500, { message: error.message || "Could not send the code." });
+      }
+    }
+
     const orderMatch = url.pathname.match(/^\/api\/admin\/orders\/([A-Za-z0-9-]+)$/);
     if (orderMatch && req.method === "PUT") {
       await ensureDbReady();
