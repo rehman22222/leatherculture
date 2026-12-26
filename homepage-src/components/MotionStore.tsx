@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
-import { CART_KEY, HERO_INITIAL_FRAME, PRODUCTS, REEL, SITE, type Product } from "@/lib/data";
+import { CART_KEY, HERO_INITIAL_FRAME, HERO_THUMBS, PRODUCTS, REEL, SITE, type Product } from "@/lib/data";
 import { fetchCataloguePrices, type CataloguePrices } from "@/lib/catalogue";
 import { Engine } from "@/lib/engine";
 import { ease, lerp, wrap } from "@/lib/math";
@@ -67,7 +67,6 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   const priceRequest = useRef(0);
   const [cartOpen, setCartOpen] = useState(false);
   const [falling, setFalling] = useState<Record<string, boolean>>({});
-  const [playing, setPlaying] = useState(true);
 
   // the frame loop reads React state through this ref instead of re-subscribing every render
   const ui = useRef<UiState>({ active, pdpOn, pdp, cartOpen });
@@ -227,6 +226,19 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     setHeroFrame(frame);
   };
 
+  // The hero photo changes by itself every five seconds. The timer is keyed on the current
+  // frame, so choosing a thumbnail or swiping restarts the wait instead of having the chosen
+  // photo replaced a moment later. Someone who asked for less motion gets none of this.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setTimeout(() => {
+      const next = (heroSelection.current.frame + 1) % Math.max(1, HERO_THUMBS.length);
+      heroSelection.current.frame = next;
+      setHeroFrame(next);
+    }, 5000);
+    return () => clearTimeout(id);
+  }, [heroFrame]);
+
   const beginReviewDrag = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.button) return;
     const g = reviewCarousel.current;
@@ -265,13 +277,8 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     if (g.id !== e.pointerId) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
-    const section = refs.hero.current;
-    if (!section) return;
-    const top = section.getBoundingClientRect().top + scrollY;
-    const span = Math.max(1, section.offsetHeight - innerHeight);
-    const at = Math.max(0, Math.min(1, (scrollY - top) / span));
-    const next = Math.max(0, Math.min(1, at + (dx < 0 ? 0.18 : -0.18)));
-    scrollTo({ top: top + next * span, behavior: "smooth" });
+    const count = Math.max(1, HERO_THUMBS.length);
+    selectHeroFrame((heroSelection.current.frame + (dx < 0 ? 1 : -1) + count) % count);
   };
   const beginRingSwipe = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.pointerType !== "touch") return;
@@ -467,14 +474,9 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     const video = root.querySelector<HTMLVideoElement>('[data-m="bandVid"]');
     const mobileVideo = window.matchMedia("(max-width: 809px)").matches;
     let videoInView = false;
-    // On a phone the reel runs at 3x, so the loop reads as a quick glance rather than
-    // something to sit through. playbackRate is reset by load() and by a source change, so it
-    // is set on every play attempt rather than once.
-    const videoRate = mobileVideo ? 3 : 1;
     const playVideo = () => {
-      if (!video || !videoInView || video.dataset.paused === "1") return;
+      if (!video || !videoInView) return;
       video.muted = true;
-      if (video.playbackRate !== videoRate) video.playbackRate = videoRate;
       video.play().catch(() => { /* iOS will retry on canplay or the next intersection */ });
     };
     if (video && mobileVideo) {
@@ -539,13 +541,6 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   // React may have replaced [data-m] elements: the engine re-queries them on the next frame.
   useLayoutEffect(() => { engineRef.current?.invalidate(); });
 
-  const toggleVideo = () => {
-    const v = rootRef.current?.querySelector<HTMLVideoElement>('[data-m="bandVid"]');
-    if (!v) return;
-    if (playing) { v.pause(); v.dataset.paused = "1"; } else { v.dataset.paused = ""; v.play().catch(() => {}); }
-    setPlaying(!playing);
-  };
-
   const ap = PRODUCTS[active] || PRODUCTS[0], pd = PRODUCTS[pdp] || PRODUCTS[0];
   const count = cart.reduce((a, c) => a + c.qty, 0);
 
@@ -568,7 +563,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
         onView={() => openPdp(active)}
         onAdd={() => fly(q("hanger")[active], ap.cut, () => add(ap))}
       />
-      <Band ref={refs.band} playing={playing} onToggle={toggleVideo} />
+      <Band ref={refs.band} />
       <Categories ref={refs.cat} />
       <Reviews ref={refs.rev} onPointerDown={beginReviewDrag} onPointerMove={moveReviewDrag} onPointerUp={endReviewDrag} />
       <Journal />

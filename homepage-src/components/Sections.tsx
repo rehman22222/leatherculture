@@ -3,7 +3,7 @@ import { CATEGORIES, FACTS, FAQ, JOURNAL, LOGO_WHITE, PRODUCTS, REEL, REVIEWS, S
 import { HangerHook } from "./Rail";
 
 /* ---------- 03 Brand story ---------- */
-export const Band = forwardRef<HTMLElement, { playing: boolean; onToggle: () => void }>(function Band({ playing, onToggle }, ref) {
+export const Band = forwardRef<HTMLElement>(function Band(_props, ref) {
   return (
     <section ref={ref} className="band" data-screen-label="03 Brand story">
       <div className="band-sticky">
@@ -29,7 +29,6 @@ export const Band = forwardRef<HTMLElement, { playing: boolean; onToggle: () => 
             </div>
           </div>
         </div>
-        <button type="button" onClick={onToggle} aria-label={playing ? "Pause video" : "Play video"} className="band-play">{playing ? "❚❚" : "▶"}</button>
       </div>
     </section>
   );

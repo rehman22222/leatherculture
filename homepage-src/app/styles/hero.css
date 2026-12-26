@@ -1,9 +1,7 @@
 /* 01 Hero: values from the design hand-off. */
-.hero { position: relative; height: 460vh; }
-/* A phone scrolls through the hero in roughly half the height: the whole story still plays,
-   it just no longer takes four and a half screens of scrolling to get past it. */
-@media (max-width: 760px) { .hero { height: 240vh; } }
-.hero-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f8f8f8; touch-action: pan-y; }
+/* One screen. It was 460vh while the hero was a sticky scroll story; see ticks/hero.ts. */
+.hero { position: relative; height: 100vh; }
+.hero-sticky { position: relative; height: 100%; overflow: hidden; background: #f8f8f8; touch-action: pan-y; }
 
 .hero-big {
   position: absolute; left: 0; top: 50%; margin-top: -9vw; white-space: nowrap; font-size: 18vw; line-height: 1;
