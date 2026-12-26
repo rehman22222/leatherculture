@@ -8,11 +8,17 @@ export function bandTick(): Tick {
     reset: () => { sizedKey = ""; },
     write(f) {
       if (!f.inView("band")) return;
-      const { W, H } = f, bp = f.prog("band");
+      const bp = f.prog("band");
       const frame = f.e1("bandFrame");
       if (!frame) return;
+      // Measure the frame rather than the window. On a phone the address bar slides away and
+      // innerHeight changes, but the frame is sized in CSS; sizing the video to innerHeight
+      // left the frame's own dark background showing as a band under the picture.
+      const W = frame.clientWidth || f.W, H = frame.clientHeight || f.H;
       const g = ease(clamp(bp / 0.4));
-      const w0 = Math.min(W * 0.46, 560), h0 = Math.min(H * 0.6, w0 * 1.25);
+      // The card opens from 46% of the width on a desktop. At phone width that is about
+      // 180px, a stamp adrift in an empty screen, so a narrow screen starts it nearly full.
+      const w0 = W < 760 ? W * 0.84 : Math.min(W * 0.46, 560), h0 = Math.min(H * 0.6, w0 * 1.25);
       const r = lerpRect({ x: (W - w0) / 2, y: (H - h0) / 2, w: w0, h: h0, r: 18 }, { x: 0, y: 0, w: W, h: H, r: 0 }, g);
       // full-screen frame clipped to the card: same picture as resizing it, without layout work
       set(frame, { clipPath: g < 1 ? `inset(${r.y.toFixed(2)}px ${(W - r.x - r.w).toFixed(2)}px ${(H - r.y - r.h).toFixed(2)}px ${r.x.toFixed(2)}px round ${r.r.toFixed(2)}px)` : "none" });

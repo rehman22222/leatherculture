@@ -1,6 +1,9 @@
 /* 01 Hero: values from the design hand-off. */
-/* One screen. It was 460vh while the hero was a sticky scroll story; see ticks/hero.ts. */
-.hero { position: relative; height: 100vh; }
+/* One screen. It was 460vh while the hero was a sticky scroll story; see ticks/hero.ts.
+   svh, not vh: on a phone vh is the viewport with the browser's address bar hidden, so a
+   100vh hero is taller than what you can actually see and its thumbnails fall below the
+   fold until you scroll. svh is the smallest viewport, so the hero always fits as it is. */
+.hero { position: relative; height: 100vh; height: 100svh; }
 .hero-sticky { position: relative; height: 100%; overflow: hidden; background: #f8f8f8; touch-action: pan-y; }
 
 .hero-big {
@@ -85,6 +88,23 @@
   margin: 16px 0 0; font-weight: 400; font-size: clamp(38px, 5vw, 72px); line-height: 1.05; letter-spacing: -0.03em; max-width: 760px;
 }
 .hero-cap-c div:last-child { margin-top: 18px; font-size: 15px; color: #666; }
+
+/* A phone shows the whole hero at once: about a third off the type and the spacing, so the
+   pill, heading, sentence, both buttons and the thumbnail strip all land inside one screen
+   with nothing to scroll for. */
+@media (max-width: 760px) {
+  .hero-copy { padding: 76px 16px 104px; }
+  .hero-pill { font-size: 12px; padding: 3px 9px 3px 3px; }
+  .hero h1 { margin-top: 14px; font-size: clamp(27px, 7.6vw, 42px); }
+  .hero-sub { margin-top: 14px; font-size: 15px; max-width: 340px; }
+  .hero-ctas { margin-top: 18px; gap: 8px; }
+  .hero-ctas button,
+  .hero-ctas a { min-height: 42px; padding: 0 16px; font-size: 15px; }
+  .hero-thumbs { bottom: 14px; gap: 5px; padding: 0 8px; }
+  .hero-thumb { width: 50px; height: 40px; }
+  .hero-thumb.is-active { width: 78px; height: 58px; }
+  .hero-thumb span { bottom: 5px; font-size: 10px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .hero h1 span, .hero-thumbs, .hero-cap { will-change: auto; }

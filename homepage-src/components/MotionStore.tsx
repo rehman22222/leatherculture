@@ -474,9 +474,19 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     const video = root.querySelector<HTMLVideoElement>('[data-m="bandVid"]');
     const mobileVideo = window.matchMedia("(max-width: 809px)").matches;
     let videoInView = false;
+    // The reel opens on a few seconds of nothing much, so playback starts past them and the
+    // loop is run here instead of by the loop attribute, which would always replay from zero.
+    const REEL_START = 3.5;
+    const seekToStart = () => {
+      if (!video) return;
+      const end = Number.isFinite(video.duration) ? video.duration : 0;
+      if (end && end <= REEL_START + 1) return; // a short clip has nothing to skip
+      if (video.currentTime < REEL_START - 0.2) { try { video.currentTime = REEL_START; } catch { /* not seekable yet */ } }
+    };
     const playVideo = () => {
       if (!video || !videoInView) return;
       video.muted = true;
+      seekToStart();
       video.play().catch(() => { /* iOS will retry on canplay or the next intersection */ });
     };
     if (video && mobileVideo) {
@@ -484,6 +494,16 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       video.load();
     }
     const retryVideo = () => playVideo();
+    const restart = () => {
+      if (!video) return;
+      try { video.currentTime = REEL_START; } catch { /* ignore */ }
+      video.play().catch(() => {});
+    };
+    // A floor rather than a one-off seek: load() resets currentTime to zero and is called
+    // again when the poster is attached, so a single seek at metadata time does not hold.
+    video?.addEventListener("loadedmetadata", seekToStart);
+    video?.addEventListener("timeupdate", seekToStart);
+    video?.addEventListener("ended", restart);
     video?.addEventListener("canplay", retryVideo);
     video?.addEventListener("loadeddata", retryVideo);
     // Attach the poster a screen early, so it is ready before the band is reached but never
@@ -493,6 +513,9 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       if (!video) return;
       const poster = video.dataset.poster;
       if (poster && !video.getAttribute("poster")) video.setAttribute("poster", poster);
+      // preload is "none" so the reel never competes with the hero's LCP image; this is the
+      // point, one screen early, where fetching it costs nothing and autoplay can succeed.
+      if (video.preload === "none") { video.preload = "auto"; video.load(); }
       pio?.disconnect();
       pio = null;
     };
@@ -521,6 +544,9 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       pio?.disconnect();
       video?.removeEventListener("canplay", retryVideo);
       video?.removeEventListener("loadeddata", retryVideo);
+      video?.removeEventListener("loadedmetadata", seekToStart);
+      video?.removeEventListener("timeupdate", seekToStart);
+      video?.removeEventListener("ended", restart);
       engineRef.current = null;
       document.documentElement.style.overflow = "";
     };
