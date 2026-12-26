@@ -829,8 +829,23 @@ function frontLoad($, settings, assets, pathname) {
       const preload = $('<link rel="preload" as="image" fetchpriority="high">').attr('href', hero.attr('src'));
       if (hero.attr('srcset')) preload.attr('imagesrcset', hero.attr('srcset'));
       if (hero.attr('sizes')) preload.attr('imagesizes', hero.attr('sizes'));
-      $('head').append(preload);
+      const viewport = $('head meta[name="viewport"]').first();
+      if (viewport.length) viewport.after(preload);
+      else $('head').append(preload);
     }
+    // Keep desktop links readable over light hero pixels and while the photo loads.
+    $('head').append(`<style>
+      nav[data-framer-name="Desktop Transparent"] .framer-yf8xve {
+        color:#fff;
+        background-color:rgba(0,0,0,.62)!important;
+        border-radius:32px;
+        box-shadow:0 0 12px 6px rgba(0,0,0,.56)
+      }
+      nav[data-framer-name="Desktop Transparent"] a.lc-account-nav {color:#fff!important}
+      nav[data-framer-name="Desktop Transparent"] a:focus-visible {
+        outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 5px black
+      }
+    </style>`);
   }
   if (pathname === "/") prioritiseHomepageHero($);
   smallLogoSources($);
