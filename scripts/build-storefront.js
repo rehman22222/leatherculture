@@ -14,7 +14,7 @@ const { publicProducts, publicCheckout, storefrontBlogPosts } = require("../lib/
 const { socialWidget } = require("../lib/social-links");
 const { siteFooterParts } = require("../lib/site-footer");
 const { prepareStorefrontOutput } = require("../lib/development-output");
-const { renderBlogPost } = require("../lib/blog-renderer");
+const { renderBlogPost, coverAttributes, coverSources } = require("../lib/blog-renderer");
 const { pageSearchMetadata, applySearchConsoleMetadata } = require("../lib/search-console-seo");
 
 const root = path.resolve(__dirname, "..");
@@ -134,7 +134,7 @@ function journalDirectory(posts) {
   const sorted = [...posts].sort((a, b) => String(b.date || b.dateModified || "").localeCompare(String(a.date || a.dateModified || "")));
   const date = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? new Date(String(value) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const cards = sorted.map(post => {
-    return '<article class="lc-journal-card" data-lc-journal-card><a href="/blog/' + escape(post.slug) + '"><img src="' + escape(cardImage(post.coverImage)) + '" alt="' + escape(post.coverAlt || post.title) + '" width="800" height="600" loading="lazy" decoding="async"><div class="lc-journal-card-copy"><div class="lc-journal-card-meta"><time datetime="' + escape(post.date || "") + '">' + escape(date(post.date)) + '</time></div><h3>' + escape(post.title) + '</h3><p>' + escape(post.excerpt || "") + '</p><span class="lc-journal-read">Read guide <span aria-hidden="true">&#8594;</span></span></div></a></article>';
+    return '<article class="lc-journal-card" data-lc-journal-card><a href="/blog/' + escape(post.slug) + '"><img ' + coverSources(cardImage(post.coverImage), "(max-width: 600px) calc(100vw - 36px), (max-width: 900px) 46vw, (max-width: 1440px) 31vw, 430px") + ' alt="' + escape(post.coverAlt || post.title) + '" width="800" height="600" loading="lazy" decoding="async"><div class="lc-journal-card-copy"><div class="lc-journal-card-meta"><time datetime="' + escape(post.date || "") + '">' + escape(date(post.date)) + '</time></div><h3>' + escape(post.title) + '</h3><p>' + escape(post.excerpt || "") + '</p><span class="lc-journal-read">Read guide <span aria-hidden="true">&#8594;</span></span></div></a></article>';
   }).join("");
   return '<section class="lc-journal-directory" data-lc-journal-directory aria-labelledby="lc-journal-title"><div class="lc-journal-heading"><div><p class="lc-journal-eyebrow">LeatherCulture journal / Pakistan</p><h2 id="lc-journal-title">Leather buying guides for Pakistan</h2></div><p class="lc-journal-count">' + sorted.length + ' guides</p></div><p class="lc-journal-intro">Practical help with original leather, fit, care, prices in rupees and ordering online in Pakistan.</p><div class="lc-journal-grid">' + cards + '</div></section>';
 }
@@ -486,7 +486,7 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
       else if (text.length > 60 && text !== post.title) p.text(post.excerpt || "");
     });
     node.find("[data-framer-name='Description'] p").text(post.excerpt || "");
-    node.find("img").attr("src", cardImage(post.coverImage)).attr("alt", post.coverAlt || post.title).removeAttr("srcset");
+    node.find("img").removeAttr("srcset").attr(coverAttributes(cardImage(post.coverImage), "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 480px")).attr("alt", post.coverAlt || post.title);
   });
   // Collection cards carry template prices ("$45.00"); show the live price range of each collection.
   $("p").each((_, element) => {
