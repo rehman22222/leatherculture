@@ -37,7 +37,7 @@ function html(path) {
     await context.route("**/*",route=>{
       const req=route.request(),u=new URL(req.url()),p=u.pathname;
       if(u.origin!==root){requests.push(u.hostname);return route.abort();}
-      if(req.resourceType()==="document")return route.fulfill({contentType:"text/html",body:html(p).replace("<head>",'<head><script>window.LC_ANALYTICS_ECOMMERCE='+String(mode==="live")+';window.LC_ANALYTICS_DEBUG='+String(mode==="debug")+'</script>')});
+      if(req.resourceType()==="document")return route.fulfill({contentType:"text/html",body:html(p).replace("<head>",'<head><script>window.LC_ANALYTICS_ECOMMERCE=true;window.LC_ANALYTICS_DEBUG='+String(mode==="debug")+'</script>')});
       if(p==="/site-config.js")return route.fulfill({contentType:"application/javascript",body:""}); if(p==="/api/orders")return result===0?route.abort():route.fulfill({status:result,json:result===201?{ok:true,order}:{message:"Rejected"}});
       if(p.startsWith("/api/"))return route.fulfill({json:p.endsWith("settings")?settings:{}});
       if(/^\/(shop\/|cart\/|checkout\/)?[a-z-]+\.js$/.test(p)&&fs.existsSync("."+p))return route.fulfill({path:"."+p});
@@ -48,35 +48,31 @@ function html(path) {
     const ready=()=>page.waitForFunction(()=>!!window.LCAnalytics);
     const count=async name=>(await events()).filter(x=>x.name===name).length;
     const press=label=>page.getByRole("button",{name:label,exact:true}).click();
+    // Never permit real Google transport under WebDriver. Production config
+    // and pageview assertions run separately against a networkless VM.
+    await go("/shop");
+    assert.equal(await page.evaluate(()=>!!window.LCMeasurement),false);
+    mode="debug";
     await go("/shop");
     await page.screenshot({path:process.env.TEMP+"/consent.png"});
-    assert.equal(requests.length,0);
-    await press("Reject");await go("/cart");assert.equal(requests.length,0);
-    await press("Analytics preferences");await press("Accept");
-    await page.waitForFunction(()=>window.dataLayer?.length);
-    assert.equal(await page.evaluate(()=>window.dataLayer.filter(x=>x[0]==="config").length),1);
+    await press("Reject");await go("/cart");
     assert.equal(await page.evaluate(()=>!!window.LCAnalytics),false);
-    await press("Analytics preferences");await press("Accept");
-    assert.equal(await page.evaluate(()=>window.dataLayer.filter(x=>x[0]==="config").length),1);
+    await press("Analytics preferences");await press("Accept");await ready();
     await press("Analytics preferences");await press("Reject");
-    await page.waitForFunction(()=>!window.dataLayer);
-    console.log("PASS reject, persist, grant, one config, disabled ecommerce, withdrawal");
-    mode="live";
+    await page.waitForFunction(()=>!window.LCAnalytics);
+    console.log("PASS WebDriver block, offline debug grant, reject, persistence and withdrawal");
     await go("/shop?utm_source=instagram&utm_medium=social&utm_campaign=winter_jackets");
     await press("Analytics preferences");await press("Accept");await ready();
-    const config=await page.evaluate(()=>window.dataLayer.find(a=>a[0]==="config")[2]);
-    assert(config.page_location.includes("utm_source=instagram"));
-    await page.evaluate(line=>window.LCAnalytics.addToCart(line),jacket);
-    assert.equal(await page.evaluate(()=>window.dataLayer.filter(a=>a[1]==="add_to_cart").length),1);
+    assert((await page.evaluate(()=>window.LCMeasurement.page.page_location)).includes("utm_source=instagram"));
     const before=requests.length;
+    assert.equal(before,0);
     for(const path of ["/account/reset?token=secret-value","/review?t=secret-value","/order/private","/checkout?email=secret-value","/shop#secret-value","/admin"]){
-      await go(path);assert.equal(await page.evaluate(()=>!!window.dataLayer),false);
+      await go(path);assert.equal(await page.evaluate(()=>!!window.LCAnalytics || !!window.dataLayer),false);
     }
     assert.equal(requests.length,before);
-    mode="debug";
     await page.goto(root+"/shop",{referer:root+"/account/reset?token=secret-value"});await ready();
     assert.equal(await page.evaluate(()=>window.LCMeasurement.page.page_referrer),"");
-    console.log("PASS enabled stub, campaign, private pages, query, fragment, referrer");
+    console.log("PASS offline campaign, private pages, query, fragment, referrer");
     for(const line of lines){
       await go("/shop/"+line.slug);await ready();
       const ev=(await events()).find(e=>e.name==="view_item");

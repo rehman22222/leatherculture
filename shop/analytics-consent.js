@@ -7,11 +7,16 @@
   const key = "lc_analytics_choice_v1";
   const origin = "https://www.leatherculture.shop";
   const debug = window.LC_ANALYTICS_DEBUG === true;
-  if (window.LC_ANALYTICS_TEST === true || (!debug && location.origin !== origin)) return;
+  // Exact HTTPS origins exclude preview subdomains and development ports.
+  // The explicit debug sink is memory-only, including in automated fixtures.
+  const origins = new Set([origin, "https://leatherculture.shop"]);
+  const allowed = () => origins.has(location.origin) && window.LC_ANALYTICS_TEST !== true &&
+    (debug === (window.LC_ANALYTICS_DEBUG === true)) && (debug || !navigator.webdriver);
+  if (!allowed()) return;
   const path = location.pathname.replace(/\/$/, "") || "/";
   if (!/^\/(?:shop(?:\/[a-z0-9-]+)?|collections\/[a-z0-9-]+|blog(?:\/[a-z0-9-]+)?|cart|checkout|about|contact|privacy-policy|terms)?$/.test(path)) return;
   const canonical = document.querySelector('link[rel="canonical"]')?.href;
-  if (canonical ? canonical !== origin + path : path.includes("/",1)) return;
+  if (canonical ? ![...origins].some(host => canonical === host + path) : path.includes("/",1)) return;
 
   // Only approved external campaign values. Never copy arbitrary query strings.
   const campaigns = {
@@ -21,23 +26,25 @@
     utm_content: ["bio","story","post","pin"]
   };
   const query = new URLSearchParams(location.search);
-  const safePage = () => location.pathname === initialPath && location.search === initialQuery &&
+  const safePage = () => allowed() && location.pathname === initialPath && location.search === initialQuery &&
     !location.hash && [...query].every(([k,v]) => Object.hasOwn(campaigns,k) && campaigns[k].includes(v) && query.getAll(k).length === 1);
   const initialPath = location.pathname, initialQuery = location.search;
-  let referral = "";
+  let referral = "", internal = false;
   try {
     const ref = new URL(document.referrer);
-    if (ref.protocol === "https:" && ref.origin !== location.origin) referral = ref.origin + "/";
+    internal = origins.has(ref.origin);
+    if (ref.protocol === "https:" && !internal) referral = ref.origin + "/";
   } catch { /* direct visit */ }
   // No raw inbound URL, including a previous account path, in event fields.
-  const page = {page_location: origin + path + (document.referrer.startsWith(location.origin + "/") ? "" : initialQuery),
+  const page = {page_location: location.origin + path + (internal ? "" : initialQuery),
     page_referrer: referral, page_title: document.title};
   let choice = "", configured = false;
   try { choice = localStorage.getItem(key) || ""; } catch { /* session only */ }
   const denied = {ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied"};
-  const active = () => choice === "yes" && safePage() && !window["ga-disable-"+id];
+  const active = () => configured && choice === "yes" && safePage() && !window["ga-disable-"+id];
   window.LCMeasurement = {active, catalogue, page};
   function load(src) {
+    if (!active()) return;
     const script = document.createElement("script");
     script.src = src;
     script.async = false;
