@@ -75,6 +75,8 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   const q = (name: string) => Array.from(rootRef.current?.querySelectorAll<HTMLElement>(`[data-m="${name}"]`) ?? []);
 
   /* ---------- cart (same storage key and line shape as the live store's cart.js) ---------- */
+  const lastCart = useRef<CartLine[]>([]);
+  const cartAction = useRef(false);
   const cartLoaded = useRef(false);
   useEffect(() => { setCart(readCart()); cartLoaded.current = true; }, []);
   const refreshPrices = useCallback(async () => {
@@ -101,8 +103,22 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   }, [refreshPrices]);
   useEffect(() => {
     if (!cartLoaded.current) return;
+    if (cartAction.current) {
+      cartAction.current = false;
+      window.dispatchEvent(new CustomEvent("lc:cart", { detail: [lastCart.current, cart] }));
+    }
+    lastCart.current = cart;
     try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* private mode */ }
   }, [cart]);
+
+  useEffect(() => {
+    if (cartOpen) window.dispatchEvent(new CustomEvent("lc:drawer", { detail: cart }));
+  }, [cartOpen, cart]);
+  useEffect(() => {
+    if (!pdpOn) return;
+    const slug = PRODUCTS[pdp]?.slug;
+    if (slug) window.dispatchEvent(new CustomEvent("lc:preview", { detail: { slug, price: prices[slug]?.amount } }));
+  }, [pdpOn, pdp, prices]);
 
   const add = useCallback(async (p: Product) => {
     const refreshed = await refreshPrices();
@@ -113,6 +129,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
       try { current = (await fetchCataloguePrices())[p.slug]; } catch { return; }
     }
     if (!current) return;
+    cartAction.current = true;
     sim.cartT0 = performance.now();
     setCart((lines) => {
       const next = lines.map((line) => ({ ...line }));
@@ -146,6 +163,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   }, []);
 
   const setQty = (slug: string, delta: number) => {
+    cartAction.current = true;
     sim.cartT0 = performance.now();
     setCart((lines) => lines.map((line) => (line.slug === slug ? { ...line, qty: Math.min(20, line.qty + delta) } : line)).filter((line) => line.qty > 0));
   };
@@ -154,6 +172,7 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
     setFalling((f) => ({ ...f, [slug]: true }));
     setTimeout(() => {
       setFalling((f) => { const next = { ...f }; delete next[slug]; return next; });
+      cartAction.current = true;
       setCart((lines) => lines.filter((line) => line.slug !== slug));
     }, rm() ? 0 : 560);
   };

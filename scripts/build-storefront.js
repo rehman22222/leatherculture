@@ -216,7 +216,7 @@ function materialize(html, settings, pathname, bindings, site, imageAlts = {}, a
     robots.attr("content", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
   }
   if (!$("meta[name='google-site-verification'],meta[name='msvalidate.01']").length) $("head").append(verificationTags(settings));
-  if (!privatePage(pathname) && !$("script[src*='googletagmanager.com/gtag/js']").length) $("head").append(analyticsTags(settings));
+  if (!privatePage(pathname) && !$("#lc-measurement,script[src*='googletagmanager.com/gtag/js']").length) $("head").append(analyticsTags(settings));
   const product = settings.products?.find(item => pathname === `/shop/${item.slug}`);
   if (product && $("script[src*='store-override.js']").length) $("head").append('<script src="/shop/commerce-schema.js?v=1"></script>');
   const pageSeo = product || settings.pages?.find(page => page.path === pathname);

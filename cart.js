@@ -14,12 +14,14 @@
     }
   }
 
-  function write(items) {
+  function write(items, track = true) {
+    const before = track && window.LCAnalytics ? read() : null;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch (error) {
       /* private mode: cart lives for this page only */
     }
+    if (before) window.LCAnalytics?.cartDelta(before, read());
     listeners.forEach((fn) => fn(items));
     renderPill();
   }
@@ -90,7 +92,7 @@
   }
 
   function clear() {
-    write([]);
+    write([], false);
   }
 
   function totals(items = read()) {

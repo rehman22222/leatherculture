@@ -19,6 +19,9 @@ function makeWindow(opts = {}) {
     },
     gtagCalls: []
   };
+  win.LCMeasurement = { active: () => true, catalogue: [LINE, LINE2].map(l => ({
+    slug: l.slug, name: l.name, category: l.category, price: l.unitPrice, variants: [{id:l.variantId,name:l.variantName}]
+  })) };
   if (opts.debug) win.LC_ANALYTICS_DEBUG = true;
   if (opts.live) win.LC_ANALYTICS_ECOMMERCE = true;
   if (opts.gtag !== false) win.gtag = (...args) => win.gtagCalls.push(args);
@@ -48,7 +51,7 @@ const assert = (cond, name, detail) => cond ? ok(name) : fail(name, detail);
   A.beginCheckout([LINE, LINE2]);
   A.addShippingInfo([LINE, LINE2], "Cash on delivery courier");
   A.addPaymentInfo([LINE, LINE2], "Cash on Delivery");
-  A.purchase({ id: "LC-TEST01", total: 58997, shipping: 0 }, [LINE, LINE2]);
+  A.purchase({ id: "LC-MOCK10001", total: 58997, subtotal: 58997, shipping: 0, items:[LINE, LINE2] }, [LINE, LINE2]);
   const names = w.LC_ANALYTICS_EVENTS.map(e => e.name);
   const required = ["view_item_list", "select_item", "view_item", "add_to_cart", "remove_from_cart", "view_cart", "begin_checkout", "add_shipping_info", "add_payment_info", "purchase"];
   const missing = required.filter(n => !names.includes(n));
@@ -69,7 +72,7 @@ const assert = (cond, name, detail) => cond ? ok(name) : fail(name, detail);
   assert(vil.params.items.every((i, n) => i.index === n + 1) && vil.params.item_list_name === "Leather Jackets",
     "list events carry item_list_name and 1-based index", JSON.stringify(vil.params));
   const pur = w.LC_ANALYTICS_EVENTS.find(e => e.name === "purchase");
-  assert(pur.params.transaction_id === "LC-TEST01", "purchase carries the server order id", JSON.stringify(pur.params));
+  assert(pur.params.transaction_id === "LC-MOCK10001", "purchase carries the server order id", JSON.stringify(pur.params));
   assert(w.LC_ANALYTICS_EVENTS.find(e => e.name === "add_payment_info").params.payment_type === "Cash on Delivery",
     "payment_type records cash on delivery", "");
 }
@@ -105,19 +108,19 @@ const assert = (cond, name, detail) => cond ? ok(name) : fail(name, detail);
 // ---- 4. purchase survives a refresh and a second tab -----------------------------------------
 {
   const w = makeWindow({ debug: true });
-  w.LCAnalytics.purchase({ id: "LC-DUP01", total: 18999 }, [LINE]);
-  w.LCAnalytics.purchase({ id: "LC-DUP01", total: 18999 }, [LINE]);
+  w.LCAnalytics.purchase({ id: "LC-MOCK20002", total: 18999, subtotal: 18999, shipping: 0, items:[LINE] }, [LINE]);
+  w.LCAnalytics.purchase({ id: "LC-MOCK20002", total: 18999, subtotal: 18999, shipping: 0, items:[LINE] }, [LINE]);
   assert(w.LC_ANALYTICS_EVENTS.filter(e => e.name === "purchase").length === 1, "purchase deduped within a page", "");
-  const stored = JSON.parse(w.localStorage.getItem("lc_ga4_purchase_v1"));
-  assert(stored.includes("LC-DUP01"), "purchase id persisted to localStorage", JSON.stringify(stored));
+  const stored = JSON.parse(w.localStorage.getItem("lc_ga4_debug_purchase_v1"));
+  assert(stored.includes("LC-MOCK20002"), "purchase id persisted to localStorage", JSON.stringify(stored));
 
   // simulate a refresh: fresh module, same storage
   const w2 = makeWindow({ debug: true });
-  w2.localStorage.setItem("lc_ga4_purchase_v1", JSON.stringify(["LC-DUP01"]));
-  w2.LCAnalytics.purchase({ id: "LC-DUP01", total: 18999 }, [LINE]);
+  w2.localStorage.setItem("lc_ga4_debug_purchase_v1", JSON.stringify(["LC-MOCK20002"]));
+  w2.LCAnalytics.purchase({ id: "LC-MOCK20002", total: 18999, subtotal: 18999, shipping: 0, items:[LINE] }, [LINE]);
   assert(!(w2.LC_ANALYTICS_EVENTS || []).some(e => e.name === "purchase"), "purchase not repeated after a refresh", "");
-  w2.LCAnalytics.purchase({ id: "LC-NEW02", total: 18999 }, [LINE]);
-  assert((w2.LC_ANALYTICS_EVENTS || []).some(e => e.params.transaction_id === "LC-NEW02"), "a different order still fires", "");
+  w2.LCAnalytics.purchase({ id: "LC-MOCK30003", total: 18999, subtotal: 18999, shipping: 0, items:[LINE] }, [LINE]);
+  assert((w2.LC_ANALYTICS_EVENTS || []).some(e => e.params.transaction_id === "LC-MOCK30003"), "a different order still fires", "");
   assert(!w2.LCAnalytics.purchase({ id: "", total: 1 }, [LINE]), "an order with no id never fires", "");
 }
 
@@ -130,11 +133,11 @@ const assert = (cond, name, detail) => cond ? ok(name) : fail(name, detail);
     customerId: "cust_123", token: "secret-token", name_on_order: "Test Person"
   });
   w.LCAnalytics.addToCart(poisoned);
-  w.LCAnalytics.purchase({ id: "LC-PII01", total: 18999, customer: { email: "someone@example.com", phone: "03001234567", address: "12 Example Road" } }, [poisoned]);
+  w.LCAnalytics.purchase({ id: "LC-MOCK40004", total: 18999, subtotal: 18999, shipping: 0, items:[LINE], customer: { email: "someone@example.com", phone: "03001234567", address: "12 Example Road" } }, [poisoned]);
   const blob = JSON.stringify(w.LC_ANALYTICS_EVENTS);
   const leaks = ["someone@example.com", "03001234567", "12 Example Road", "Karachi", "cust_123", "secret-token", "Test Person"].filter(v => blob.includes(v));
   assert(!leaks.length, "no customer value reaches a payload", `leaked: ${leaks.join(", ")}`);
-  const allowed = new Set(["item_id", "item_name", "item_variant", "item_category", "item_list_name", "price", "quantity", "index"]);
+  const allowed = new Set(["item_id", "item_name", "item_list_id", "item_brand", "item_variant", "item_category", "item_list_name", "price", "quantity", "index"]);
   const strayItem = w.LC_ANALYTICS_EVENTS.flatMap(e => e.params.items || []).flatMap(i => Object.keys(i)).filter(k => !allowed.has(k));
   assert(!strayItem.length, "item objects carry only allow-listed keys", `stray: ${[...new Set(strayItem)].join(", ")}`);
 }
@@ -171,8 +174,8 @@ for (const p of ["/account", "/account/orders", "/order/LC-ABC123", "/review/LC-
 // ---- 9. consent is not weakened ------------------------------------------------------------------
 {
   assert(!/gtag\(\s*["']consent["']/.test(SRC), "analytics.js does not change consent state", "");
-  const seo = fs.readFileSync(path.join(__dirname, "..", "lib", "seo.js"), "utf8");
-  assert(/gtag\("config"/.test(seo), "existing gtag initialisation is preserved in lib/seo.js", "");
+  const seo = fs.readFileSync(path.join(__dirname, "..", "shop", "analytics-consent.js"), "utf8");
+  assert(/gtag\("config"/.test(seo), "existing gtag initialisation is preserved in the consent gate", "");
 }
 
 console.log(`\n${failures ? failures + " FAILURE(S)" : "all analytics checks passed"}`);

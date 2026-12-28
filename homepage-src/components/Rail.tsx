@@ -67,7 +67,7 @@ export const Rail = forwardRef<HTMLElement, Props>(function Rail({ prices, activ
         <div data-m="hangWrap" className="rail-hangers" onPointerMove={onSwipeMove} onPointerUp={onSwipeEnd} onPointerCancel={onSwipeEnd}>
           {PRODUCTS.map((p, i) => (
             <div
-              key={p.slug}
+              key={p.slug} data-analytics-product={p.slug} data-analytics-price={prices[p.slug]?.amount}
               data-m="hanger"
               className="hanger"
               data-cursor={i === active ? "Drag" : "View"}
