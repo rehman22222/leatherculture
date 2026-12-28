@@ -47,7 +47,7 @@
 
   function enabled() {
     return !!measurement && !onPrivatePage() && measurement.active() &&
-      (debug() || (live() && typeof window.gtag === "function"));
+      (debug() || (live() && typeof measurement.gtag === "function"));
   }
 
   function item(source, extra) {
@@ -96,8 +96,8 @@
       return true;
     }
     if (!live()) return false;                       // production default: nothing is sent
-    if (typeof window.gtag !== "function") return false;
-    try { window.gtag("event", name, { ...measurement.page, ...payload }); }
+    if (typeof measurement.gtag !== "function") return false;
+    try { measurement.gtag("event", name, { ...measurement.page, ...payload }); }
     catch { if (onceKey) delete sentOnce[onceKey]; return false; }
     return true;
   }

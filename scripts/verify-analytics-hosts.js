@@ -26,7 +26,15 @@ function simulate(origin, options = {}) {
       if (tag==="button") buttons.push(el);
       return el;
     },
-    head:{append:el=>inserted.push(el.src)},body:{append(){}}
+    head:{append:el=>inserted.push(el.src)},body:{append(el){
+      if (!el?.onload) return;
+      el.remove=()=>{};
+      el.contentWindow={location:new URL(origin+el.src),document:{...document,referrer:"",body:{childElementCount:0}}};
+      el.contentDocument=el.contentWindow.document;
+      el.onload();
+      el.contentWindow.dataLayer.push=args=>calls.push(Array.from(args));
+      calls.push(...el.contentWindow.dataLayer.map(a=>Array.from(a)));
+    }}
   };
   const window = {location,localStorage,LC_ANALYTICS_TEST:options.test,
     LC_ANALYTICS_ECOMMERCE:options.sales !== false, LC_ANALYTICS_DEBUG:options.debug,
@@ -50,7 +58,7 @@ for(const origin of ["http://localhost:8080","https://localhost","https://127.0.
 }
 for(const origin of [www,apex]){
   blocked(origin,{test:true});blocked(origin,{driver:true});blocked(origin,{choice:"no"});
-  for (const path of ["/account/reset","/review","/order/receipt","/shop?t=secret","/checkout#secret","/blog?utm_campaign=secret"]) blocked(origin,{path});
+  for (const path of ["/account/reset","/review","/order/receipt","/shop?t=secret","/checkout#secret","/blog?access_token=secret"]) blocked(origin,{path});
   const x=simulate(origin,{choice:"",referrer:apex+"/account/?t=secret",path:"/shop?utm_source=facebook"});
   assert.equal(x.calls.length,0);assert.equal(x.inserted.length,0);
   x.click("Accept");x.click("Accept");

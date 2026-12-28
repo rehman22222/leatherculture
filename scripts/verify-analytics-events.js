@@ -24,7 +24,7 @@ function makeWindow(opts = {}) {
   })) };
   if (opts.debug) win.LC_ANALYTICS_DEBUG = true;
   if (opts.live) win.LC_ANALYTICS_ECOMMERCE = true;
-  if (opts.gtag !== false) win.gtag = (...args) => win.gtagCalls.push(args);
+  if (opts.gtag !== false) win.LCMeasurement.gtag = (...args) => win.gtagCalls.push(args);
   const ctx = vm.createContext({ window: win, document: undefined, console });
   vm.runInContext(SRC, ctx);
   return win;

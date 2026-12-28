@@ -66,7 +66,7 @@ function html(path) {
     assert((await page.evaluate(()=>window.LCMeasurement.page.page_location)).includes("utm_source=instagram"));
     const before=requests.length;
     assert.equal(before,0);
-    for(const path of ["/account/reset?token=secret-value","/review?t=secret-value","/order/private","/checkout?email=secret-value","/shop#secret-value","/admin"]){
+    for(const path of ["/account/reset?token=secret-value","/review?t=secret-value","/order/private","/checkout?token=secret-value","/shop#secret-value","/admin"]){
       await go(path);assert.equal(await page.evaluate(()=>!!window.LCAnalytics || !!window.dataLayer),false);
     }
     assert.equal(requests.length,before);
