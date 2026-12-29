@@ -449,6 +449,9 @@ export default function MotionStore({ initialPrices }: { initialPrices: Catalogu
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    // Consent controls must not mutate the server markup before React commits.
+    root.dataset.lcHydrated = "true";
+    window.dispatchEvent(new Event("lc:hydrated"));
     const engine = new Engine(root);
     engineRef.current = engine;
     (Object.keys(refs) as (keyof typeof refs)[]).forEach((key) => engine.section(key, refs[key].current));

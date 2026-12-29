@@ -1,5 +1,5 @@
 /* Basic consent mode. No Google script or ping while undecided or denied. */
-(() => {
+(function initConsent() {
   "use strict";
   const node = document.getElementById("lc-measurement");
   if (!node || window.LCMeasurement) return;
@@ -13,6 +13,11 @@
   const allowed = () => origins.has(location.origin) && window.LC_ANALYTICS_TEST !== true &&
     (debug === (window.LC_ANALYTICS_DEBUG === true)) && (debug || !navigator.webdriver);
   if (!allowed()) return;
+  const home = location.pathname === "/" && document.querySelector(".lc-root");
+  if (home && !home.dataset.lcHydrated) {
+    window.addEventListener("lc:hydrated", initConsent, {once:true});
+    return;
+  }
   const path = location.pathname.replace(/\/$/, "") || "/";
   if (!/^\/(?:shop(?:\/[a-z0-9-]+)?|collections\/[a-z0-9-]+|blog(?:\/[a-z0-9-]+)?|cart|checkout|about|contact|privacy-policy|terms)?$/.test(path)) return;
   const canonical = document.querySelector('link[rel="canonical"]')?.href;
@@ -85,7 +90,12 @@
   const pending = [];
   function startTag() {
     frame = document.createElement("iframe");
-    frame.hidden = true;
+    // A display:none frame has zero scroll range. Enhanced Measurement
+    // counts that as 90% read. Keep a non-scrolling, off-layout viewport
+    // smaller than its document, with no input or storefront content.
+    frame.tabIndex = -1;
+    frame.setAttribute("aria-hidden","true");
+    frame.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;border:0;visibility:hidden;pointer-events:none";
     frame.title = "Analytics";
     frame.referrerPolicy = "no-referrer";
     frame.src = "/assets/analytics-frame.html";
@@ -158,7 +168,9 @@
   panel.append(button("Accept",()=>decide("yes")),button("Reject",()=>decide("no")));
   panel.hidden = ["yes","no"].includes(choice);
   const preferences = button("Analytics preferences",()=>{panel.hidden=false;panel.querySelector("button").focus();});
-  (document.querySelector("footer") || document.body).append(preferences);
+  // Shop retains hidden template footers before the visible storefront footer.
+  const footer = document.querySelector("#lc-footer") || document.querySelector("footer");
+  (footer || document.body).append(preferences);
   document.body.append(panel);
   window.addEventListener("storage",e=>{if(e.key===key || e.key===null) decide(e.newValue==="yes"?"yes":"no",false);});
   window.addEventListener("pageshow",e=>{
