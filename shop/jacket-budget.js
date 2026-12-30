@@ -4,6 +4,13 @@
 (function () {
   const limit = 20000;
   const inStock = p => p.enabled !== false && (p.variants || []).some(v => v.enabled !== false && Number(v.stock) > 0);
+  function selection(product) {
+    if (!product || !inStock(product)) return "Currently unavailable";
+    const sizes = [...new Set(product.variants
+      .filter(v => v.enabled !== false && Number(v.stock) > 0 && v.size)
+      .map(v => v.size))];
+    return [product.price, sizes.length ? "Available in " + sizes.join(", ") : "Check sizing"].filter(Boolean).join(" · ");
+  }
   function summary(products) {
     const available = products.filter(inStock);
     const names = available.filter(p => {
@@ -19,7 +26,7 @@
     };
   }
   if (typeof module === "object" && module.exports) {
-    module.exports = { summary };
+    module.exports = { summary, selection };
     return;
   }
 
@@ -36,6 +43,9 @@
     const current = summary(visible);
     line.textContent = current.budget;
     document.querySelectorAll(".lc-hero-meta, .lc-category-products-heading > span").forEach(el => { el.textContent = current.count; });
+    for (const item of document.querySelectorAll("[data-jacket-selection]")) {
+      item.textContent = selection(live.get(item.dataset.jacketSelection));
+    }
     for (const card of cards) {
       const p = live.get(card.dataset.listSlug);
       card.querySelector("em").textContent = p && p.enabled !== false ? p.price : "Unavailable";
