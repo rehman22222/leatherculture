@@ -129,6 +129,7 @@
     if (configured || !safePage() || choice !== "yes") return;
     configured = true;
     window["ga-disable-"+id] = false;
+    window.LC_ANALYTICS_ECOMMERCE = true;
     if (!debug) startTag();
     if (debug || window.LC_ANALYTICS_ECOMMERCE === true) {
       load("/analytics.js?v=phase9");
