@@ -41,7 +41,8 @@
   const privateKey = /(?:^|[^a-z0-9])(?:t|token|auth|code|reset|password|pass|session|order|receipt|signature|secret|access|key|jwt)(?:$|[^a-z0-9])|token|password|sessionid|orderid/i;
   const safePage = () => allowed() && location.pathname === initialPath && location.search === initialQuery &&
     ![...query.keys()].some(k => privateKey.test(decodeKey(k))) &&
-    (!location.hash || /^#(?:jackets|bags|products|reviews|size-guide|faq|collection|leather-jackets|leather-bags)$/.test(location.hash));
+    (!location.hash || (path === "/collections/leather-jackets" && location.hash === "#category-products-title") ||
+      /^#(?:jackets|bags|products|reviews|size-guide|faq|collection|leather-jackets|leather-bags)$/.test(location.hash));
   const sources = new Set(["google.com","google.com.pk","facebook.com","instagram.com","bing.com","pinterest.com","whatsapp.com"]);
   let referral = "", internal = false;
   try {
